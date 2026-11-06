@@ -116,8 +116,8 @@ const Login = () => {
   };
 
   return (
-    <div className="min-h-screen bg-[#0B0E14] flex items-center justify-center p-4">
-      <div className="w-full max-w-md bg-[#121721] border border-[#222B3D] rounded-2xl shadow-2xl p-8 space-y-6">
+    <div className="min-h-screen bg-[#111111] flex items-center justify-center p-4">
+      <div className="w-full max-w-md bg-[#161717] border border-[#2a2c2c] rounded-2xl shadow-2xl p-8 space-y-6">
         {/* Logo & Title */}
         <div className="text-center">
           {!imageError ? (
@@ -154,8 +154,8 @@ const Login = () => {
                 name="username"
                 value={formData.username}
                 onChange={handleLoginChange}
-                className="w-full pl-10 pr-4 py-2.5 bg-[#0B0E14] border border-[#222B3D] rounded-xl text-white text-sm outline-none focus:border-[#CCFF00] transition-colors"
-                placeholder="coach"
+                className="w-full pl-10 pr-4 py-2.5 bg-[#242626] border border-[#2a2c2c] rounded-xl text-white text-sm outline-none focus:border-[#CCFF00] transition-colors"
+                placeholder="username"
               />
             </div>
           </div>
@@ -180,7 +180,7 @@ const Login = () => {
                 name="password"
                 value={formData.password}
                 onChange={handleLoginChange}
-                className="w-full pl-10 pr-4 py-2.5 bg-[#0B0E14] border border-[#222B3D] rounded-xl text-white text-sm outline-none focus:border-[#CCFF00] transition-colors"
+                className="w-full pl-10 pr-4 py-2.5 bg-[#242626] border border-[#2a2c2c] rounded-xl text-white text-sm outline-none focus:border-[#CCFF00] transition-colors"
                 placeholder="••••••••"
               />
             </div>
@@ -198,8 +198,8 @@ const Login = () => {
 
       {/* Reset Password Modal — two-step */}
       {showReset && (
-        <div className="fixed inset-0 bg-[#0B0E14]/90 flex items-center justify-center p-4 z-50">
-          <div className="bg-[#121721] border border-[#222B3D] rounded-2xl shadow-2xl p-6 w-full max-w-md">
+        <div className="fixed inset-0 bg-[#111111]/90 flex items-center justify-center p-4 z-50">
+          <div className="bg-[#1d1f1f] border border-[#2a2c2c] rounded-2xl shadow-2xl p-6 w-full max-w-md">
             <h2 className="text-lg font-black font-display text-white uppercase tracking-wider mb-1">
               {resetStep === 1 ? 'Verify Security PIN' : 'Set New Password'}
             </h2>
@@ -224,7 +224,7 @@ const Login = () => {
                     name="username"
                     value={resetData.username}
                     onChange={handleResetChange}
-                    className="w-full px-4 py-2.5 bg-[#0B0E14] border border-[#222B3D] rounded-xl text-white text-sm outline-none focus:border-[#CCFF00] transition-colors"
+                    className="w-full px-4 py-2.5 bg-[#242626] border border-[#2a2c2c] rounded-xl text-white text-sm outline-none focus:border-[#CCFF00] transition-colors"
                   />
                 </div>
                 <div className="space-y-1.5">
@@ -238,7 +238,7 @@ const Login = () => {
                       name="masterPin"
                       value={resetData.masterPin}
                       onChange={handleResetChange}
-                      className="w-full pl-10 pr-4 py-2.5 bg-[#0B0E14] border border-[#222B3D] rounded-xl text-white text-sm outline-none focus:border-[#CCFF00] tracking-widest transition-colors"
+                      className="w-full pl-10 pr-4 py-2.5 bg-[#242626] border border-[#2a2c2c] rounded-xl text-white text-sm outline-none focus:border-[#CCFF00] tracking-widest transition-colors"
                     />
                   </div>
                 </div>
@@ -247,7 +247,7 @@ const Login = () => {
                   <button
                     type="button"
                     onClick={closeReset}
-                    className="px-4 py-2.5 bg-[#181E2A] hover:bg-[#222B3D] border border-[#222B3D] text-white rounded-xl text-xs font-bold uppercase tracking-wider transition-colors"
+                    className="px-4 py-2.5 bg-[#202222] hover:bg-[#2a2c2c] border border-[#2a2c2c] text-white rounded-xl text-xs font-bold uppercase tracking-wider transition-colors"
                   >
                     Cancel
                   </button>
@@ -269,7 +269,7 @@ const Login = () => {
                     name="newPassword"
                     value={resetData.newPassword}
                     onChange={handleResetChange}
-                    className="w-full px-4 py-2.5 bg-[#0B0E14] border border-[#222B3D] rounded-xl text-white text-sm outline-none focus:border-[#CCFF00] transition-colors"
+                    className="w-full px-4 py-2.5 bg-[#242626] border border-[#2a2c2c] rounded-xl text-white text-sm outline-none focus:border-[#CCFF00] transition-colors"
                   />
                 </div>
                 <div className="space-y-1.5">
@@ -279,7 +279,7 @@ const Login = () => {
                     name="confirmPassword"
                     value={resetData.confirmPassword}
                     onChange={handleResetChange}
-                    className="w-full px-4 py-2.5 bg-[#0B0E14] border border-[#222B3D] rounded-xl text-white text-sm outline-none focus:border-[#CCFF00] transition-colors"
+                    className="w-full px-4 py-2.5 bg-[#242626] border border-[#2a2c2c] rounded-xl text-white text-sm outline-none focus:border-[#CCFF00] transition-colors"
                   />
                 </div>
 
@@ -287,7 +287,7 @@ const Login = () => {
                   <button
                     type="button"
                     onClick={() => { setResetStep(1); setResetError(''); }}
-                    className="px-4 py-2.5 bg-[#181E2A] hover:bg-[#222B3D] border border-[#222B3D] text-white rounded-xl text-xs font-bold uppercase tracking-wider transition-colors"
+                    className="px-4 py-2.5 bg-[#202222] hover:bg-[#2a2c2c] border border-[#2a2c2c] text-white rounded-xl text-xs font-bold uppercase tracking-wider transition-colors"
                   >
                     Back
                   </button>

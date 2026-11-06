@@ -132,7 +132,8 @@ const getStatusBadge = (status) => {
 // ══════════════════════════════════════════════════════════════════════════════
 const Clients = () => {
   const { user } = useContext(AuthContext);
-  const isOwner = user?.role === 'owner';
+  const isOwner = user?.role?.toLowerCase() === 'owner';
+  const canViewFinancials = isOwner;
   const navigate = useNavigate();
   const location = useLocation();
   const [searchParams] = useSearchParams();
@@ -144,10 +145,15 @@ const Clients = () => {
   const [loading, setLoading] = useState(true);
   const storedState = readStoredViewState();
   const initialFilter = (() => {
-    if (location.state?.initialTab) return location.state.initialTab.toLowerCase();
-    if (searchParams.get('status')) return searchParams.get('status').toLowerCase();
-    if (storedState?.activeTab) return storedState.activeTab.toLowerCase();
-    return 'all';
+    let filter = 'all';
+    if (location.state?.initialTab) filter = location.state.initialTab.toLowerCase();
+    else if (searchParams.get('status')) filter = searchParams.get('status').toLowerCase();
+    else if (storedState?.activeTab) filter = storedState.activeTab.toLowerCase();
+
+    if (!isOwner && filter === 'active') {
+      filter = 'all';
+    }
+    return filter;
   })();
   const [statusFilter, setStatusFilter] = useState(initialFilter);
 
@@ -316,6 +322,12 @@ const Clients = () => {
 
   const activeTab = (statusFilter || 'all').toUpperCase();
 
+  useEffect(() => {
+    if (!isOwner && activeTab === 'ACTIVE') {
+      setActiveTab('ALL');
+    }
+  }, [isOwner, activeTab]);
+
   // ── fetch ──────────────────────────────────────────────────────────────────
   const fetchStats = async () => {
     if (window.electronAPI?.clients?.getStats) {
@@ -395,6 +407,10 @@ const Clients = () => {
   const debtCount = useMemo(() => {
     return clients.filter((c) => Number(c.remaining_debt || 0) > 0).length;
   }, [clients]);
+
+  const totalDebt = useMemo(() => {
+    return canViewFinancials ? clients.reduce((sum, c) => sum + Number(c.remaining_debt || 0), 0) : 0;
+  }, [clients, canViewFinancials]);
 
   const birthdaysCount = useMemo(() => {
     return clients.filter((c) => isClientBirthdayToday(c)).length;
@@ -732,10 +748,10 @@ const Clients = () => {
       </div>
 
       {/* KPI Cards Grid */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4 mb-6">
+      <div className={`grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 ${isOwner ? 'lg:grid-cols-6' : 'lg:grid-cols-5'} gap-4 mb-6`}>
         <div 
           onClick={() => setActiveTab('ALL')}
-          className={`card p-5 bg-[#121721] border ${activeTab === 'ALL' ? 'border-slate-400 bg-slate-800/20' : 'border-[#222B3D] hover:border-slate-600'} cursor-pointer transition-colors`}
+          className={`card p-5 bg-[#161717] border ${activeTab === 'ALL' ? 'border-slate-400 bg-[#242626]' : 'border-[#2a2c2c] hover:border-slate-600'} cursor-pointer transition-colors`}
         >
           <div className="flex justify-between items-start">
             <p className="text-xs font-bold uppercase tracking-widest text-slate-400">All Clients</p>
@@ -744,22 +760,25 @@ const Clients = () => {
           <h3 className="text-3xl font-black font-display text-white mt-2">{totalCount}</h3>
         </div>
 
-        <div 
-          onClick={() => setActiveTab('ACTIVE')}
-          className={`card p-5 bg-[#121721] border ${activeTab === 'ACTIVE' ? 'border-emerald-500 bg-emerald-500/10' : 'border-[#222B3D] hover:border-emerald-500/50'} cursor-pointer transition-colors`}
-        >
-          <div className="flex justify-between items-start">
-            <p className={`text-xs font-bold uppercase tracking-widest ${activeTab === 'ACTIVE' ? 'text-emerald-400' : 'text-slate-400'}`}>Active</p>
-            <Activity className={`w-4 h-4 ${activeTab === 'ACTIVE' ? 'text-emerald-400' : 'text-slate-500'}`} />
+        {/* Active Metric Card — Owner Only */}
+        {isOwner && (
+          <div 
+            onClick={() => setActiveTab('ACTIVE')}
+            className={`card p-5 bg-[#161717] border ${activeTab === 'ACTIVE' ? 'border-emerald-500 bg-emerald-500/10' : 'border-[#2a2c2c] hover:border-emerald-500/50'} cursor-pointer transition-colors`}
+          >
+            <div className="flex justify-between items-start">
+              <p className={`text-xs font-bold uppercase tracking-widest ${activeTab === 'ACTIVE' ? 'text-emerald-400' : 'text-slate-400'}`}>Active</p>
+              <Activity className={`w-4 h-4 ${activeTab === 'ACTIVE' ? 'text-emerald-400' : 'text-slate-500'}`} />
+            </div>
+            <h3 className={`text-3xl font-black font-display mt-2 ${activeTab === 'ACTIVE' ? 'text-emerald-400' : 'text-[#CCFF00]'}`}>
+              {activeCount}
+            </h3>
           </div>
-          <h3 className={`text-3xl font-black font-display mt-2 ${activeTab === 'ACTIVE' ? 'text-emerald-400' : 'text-[#CCFF00]'}`}>
-            {activeCount}
-          </h3>
-        </div>
+        )}
 
         <div 
           onClick={() => setActiveTab('FROZEN')}
-          className={`card p-5 bg-[#121721] border ${activeTab === 'FROZEN' ? 'border-cyan-500 bg-cyan-500/10' : 'border-[#222B3D] hover:border-cyan-500/50'} cursor-pointer transition-colors`}
+          className={`card p-5 bg-[#161717] border ${activeTab === 'FROZEN' ? 'border-cyan-500 bg-cyan-500/10' : 'border-[#2a2c2c] hover:border-cyan-500/50'} cursor-pointer transition-colors`}
         >
           <div className="flex justify-between items-start">
             <p className={`text-xs font-bold uppercase tracking-widest ${activeTab === 'FROZEN' ? 'text-cyan-400' : 'text-slate-400'}`}>Frozen</p>
@@ -772,7 +791,7 @@ const Clients = () => {
 
         <div 
           onClick={() => setActiveTab('EXPIRED')}
-          className={`card p-5 bg-[#121721] border ${activeTab === 'EXPIRED' ? 'border-red-500 bg-red-500/10' : 'border-[#222B3D] hover:border-red-500/50'} cursor-pointer transition-colors`}
+          className={`card p-5 bg-[#161717] border ${activeTab === 'EXPIRED' ? 'border-red-500 bg-red-500/10' : 'border-[#2a2c2c] hover:border-red-500/50'} cursor-pointer transition-colors`}
         >
           <div className="flex justify-between items-start">
             <p className={`text-xs font-bold uppercase tracking-widest ${activeTab === 'EXPIRED' ? 'text-red-400' : 'text-slate-400'}`}>Expired</p>
@@ -785,7 +804,7 @@ const Clients = () => {
 
         <div 
           onClick={() => setActiveTab('DEBT')}
-          className={`card p-5 bg-[#121721] border ${activeTab === 'DEBT' ? 'border-amber-500 bg-amber-500/10' : 'border-[#222B3D] hover:border-amber-500/50'} cursor-pointer transition-colors`}
+          className={`card p-5 bg-[#161717] border ${activeTab === 'DEBT' ? 'border-amber-500 bg-amber-500/10' : 'border-[#2a2c2c] hover:border-amber-500/50'} cursor-pointer transition-colors`}
         >
           <div className="flex justify-between items-start">
             <p className={`text-xs font-bold uppercase tracking-widest ${activeTab === 'DEBT' ? 'text-amber-400' : 'text-slate-400'}`}>With Debt</p>
@@ -794,11 +813,16 @@ const Clients = () => {
           <h3 className={`text-3xl font-black font-display mt-2 ${activeTab === 'DEBT' ? 'text-amber-400' : 'text-amber-300'}`}>
             {debtCount}
           </h3>
+          {canViewFinancials && totalDebt > 0 && (
+            <p className="text-[10px] text-amber-400/80 mt-1 font-mono font-bold">
+              {totalDebt.toLocaleString()} EGP Total
+            </p>
+          )}
         </div>
 
         <div 
           onClick={() => setActiveTab('BIRTHDAYS')}
-          className={`card p-5 bg-[#121721] border ${activeTab === 'BIRTHDAYS' ? 'border-yellow-400 bg-yellow-400/10' : 'border-[#222B3D] hover:border-yellow-400/50'} cursor-pointer transition-colors`}
+          className={`card p-5 bg-[#161717] border ${activeTab === 'BIRTHDAYS' ? 'border-yellow-400 bg-yellow-400/10' : 'border-[#2a2c2c] hover:border-yellow-400/50'} cursor-pointer transition-colors`}
         >
           <div className="flex justify-between items-start">
             <p className={`text-xs font-bold uppercase tracking-widest ${activeTab === 'BIRTHDAYS' ? 'text-yellow-400' : 'text-slate-400'}`}>Birthdays</p>
@@ -811,9 +835,9 @@ const Clients = () => {
       </div>
 
       {/* Table card */}
-      <div className="card overflow-hidden bg-[#121721] border border-[#222B3D] flex flex-col min-h-[500px]">
+      <div className="card overflow-hidden bg-[#161717] border border-[#2a2c2c] flex flex-col min-h-[500px]">
         {/* Search Toolbar */}
-        <div className="p-5 border-b border-[#222B3D] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="p-5 border-b border-[#2a2c2c] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="relative max-w-md w-full">
             <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
               <Search className="h-4 w-4 text-slate-500" />
@@ -823,7 +847,7 @@ const Clients = () => {
               value={searchQuery}
               onChange={(e) => handleSearchChange(e.target.value)}
               placeholder="Search clients..."
-              className="w-full pl-9 pr-4 py-2 bg-[#0B0E14] border border-[#222B3D] rounded-xl text-white text-sm focus:border-[#CCFF00] outline-none transition-colors"
+              className="w-full pl-9 pr-4 py-2 bg-[#242626] border border-[#2a2c2c] rounded-xl text-white text-sm focus:border-[#CCFF00] outline-none transition-colors"
             />
           </div>
           <div className="flex items-center gap-3">
@@ -849,22 +873,22 @@ const Clients = () => {
           <div className="overflow-x-auto flex-1">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="bg-[#0B0E14] text-slate-400 text-[10px] font-bold uppercase tracking-widest">
-                  <th className="px-6 py-4 border-b border-[#222B3D]">Code</th>
-                  <th className="px-6 py-4 border-b border-[#222B3D]">Client Name</th>
-                  <th className="px-6 py-4 border-b border-[#222B3D]">Phone</th>
-                  <th className="px-6 py-4 border-b border-[#222B3D]">Status</th>
+                <tr className="bg-[#202222] text-slate-400 text-[10px] font-bold uppercase tracking-widest">
+                  <th className="px-6 py-4 border-b border-[#2a2c2c]">Code</th>
+                  <th className="px-6 py-4 border-b border-[#2a2c2c]">Client Name</th>
+                  <th className="px-6 py-4 border-b border-[#2a2c2c]">Phone</th>
+                  <th className="px-6 py-4 border-b border-[#2a2c2c]">Status</th>
                   {activeTab === 'DEBT' && (
-                    <th className="px-6 py-4 border-b border-[#222B3D]">Remaining Balance</th>
+                    <th className="px-6 py-4 border-b border-[#2a2c2c]">Remaining Balance</th>
                   )}
-                  <th className="px-6 py-4 border-b border-[#222B3D] text-right">Actions</th>
+                  <th className="px-6 py-4 border-b border-[#2a2c2c] text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#222B3D]">
+              <tbody className="divide-y divide-[#2a2c2c]">
                 {displayedClients.map((client) => (
                   <tr
                     key={client.id}
-                    className="hover:bg-[#181E2A] transition-colors cursor-pointer group"
+                    className="hover:bg-[#202222] transition-colors cursor-pointer group"
                     onClick={() => handleOpenClient(client.id)}
                   >
                     <td className="px-6 py-4 text-slate-500 font-mono text-xs">{client.client_code}</td>
@@ -930,7 +954,7 @@ const Clients = () => {
 
                         <button
                           onClick={(e) => { e.stopPropagation(); openFormModal(client); }}
-                          className="p-1.5 text-slate-400 hover:text-white hover:bg-[#222B3D] rounded-xl transition-colors cursor-pointer"
+                          className="p-1.5 text-slate-400 hover:text-white hover:bg-[#2a2c2c] rounded-xl transition-colors cursor-pointer"
                           title="Edit"
                         >
                           <Edit2 className="w-4 h-4" />
@@ -974,24 +998,24 @@ const Clients = () => {
         )}
         
         {/* Footer row */}
-        <div className="p-4 border-t border-[#222B3D] bg-[#0B0E14] text-xs font-bold uppercase tracking-widest text-slate-500">
+        <div className="p-4 border-t border-[#2a2c2c] bg-[#161717] text-xs font-bold uppercase tracking-widest text-slate-500">
           {displayedClients.length} result{displayedClients.length !== 1 ? 's' : ''} shown — {totalCount} total registered
         </div>
       </div>
 
       {/* ═══════════════════ ADD / EDIT CLIENT MODAL ═══════════════════ */}
       {isFormModalOpen && (
-        <div className="fixed inset-0 bg-[#0B0E14]/80 flex items-center justify-center p-4 z-50">
-          <div className="bg-[#121721] border border-[#222B3D] rounded-2xl shadow-2xl w-full max-w-2xl flex flex-col max-h-[92vh]">
+        <div className="fixed inset-0 bg-[#111111]/80 flex items-center justify-center p-4 z-50">
+          <div className="bg-[#1d1f1f] border border-[#2a2c2c] rounded-2xl shadow-2xl w-full max-w-2xl flex flex-col max-h-[92vh]">
             
             {/* Header */}
-            <div className="px-6 py-5 border-b border-[#222B3D] bg-[#0B0E14] flex justify-between items-center flex-shrink-0">
+            <div className="px-6 py-5 border-b border-[#2a2c2c] bg-[#161717] flex justify-between items-center flex-shrink-0">
               <h3 className="text-lg font-black font-display tracking-wider uppercase text-white">
                 {editingClient ? 'Edit Client Record' : 'Add New Client'}
               </h3>
               <button
                 onClick={() => setIsFormModalOpen(false)}
-                className="p-1.5 text-slate-500 hover:text-white hover:bg-[#222B3D] rounded-xl transition-colors"
+                className="p-1.5 text-slate-500 hover:text-white hover:bg-[#2a2c2c] rounded-xl transition-colors"
               ><X className="w-5 h-5" /></button>
             </div>
 
@@ -1014,7 +1038,7 @@ const Clients = () => {
                       value={clientFormData.name}
                       onChange={e => setClientFormData(p => ({ ...p, name: e.target.value }))}
                       placeholder="e.g. Ahmed Mohamed"
-                      className="w-full px-4 py-2.5 bg-[#0B0E14] border border-[#222B3D] rounded-xl text-white text-sm outline-none focus:border-[#CCFF00] transition-colors"
+                      className="w-full px-4 py-2.5 bg-[#242626] border border-[#2a2c2c] rounded-xl text-white text-sm outline-none focus:border-[#CCFF00] transition-colors"
                     />
                   </div>
                   <div className="space-y-1.5">
@@ -1024,7 +1048,7 @@ const Clients = () => {
                       value={clientFormData.phone}
                       onChange={e => setClientFormData(p => ({ ...p, phone: e.target.value }))}
                       placeholder="e.g. 01012345678"
-                      className="w-full px-4 py-2.5 bg-[#0B0E14] border border-[#222B3D] rounded-xl text-white text-sm outline-none focus:border-[#CCFF00] transition-colors font-mono"
+                      className="w-full px-4 py-2.5 bg-[#242626] border border-[#2a2c2c] rounded-xl text-white text-sm outline-none focus:border-[#CCFF00] transition-colors font-mono"
                     />
                   </div>
                   <div className="space-y-1.5">
@@ -1032,7 +1056,7 @@ const Clients = () => {
                     <DateInput
                       value={clientFormData.birth_date}
                       onChange={(iso) => setClientFormData(p => ({ ...p, birth_date: iso }))}
-                      className="w-full px-4 py-2.5 bg-[#0B0E14] border border-[#222B3D] rounded-xl text-white text-sm outline-none focus:border-[#CCFF00] transition-colors font-mono"
+                      className="w-full px-4 py-2.5 bg-[#242626] border border-[#2a2c2c] rounded-xl text-white text-sm outline-none focus:border-[#CCFF00] transition-colors font-mono"
                     />
                   </div>
                   <div className="space-y-1.5">
@@ -1042,7 +1066,7 @@ const Clients = () => {
                       value={clientFormData.area}
                       onChange={e => setClientFormData(p => ({ ...p, area: e.target.value }))}
                       placeholder="e.g. Nasr City"
-                      className="w-full px-4 py-2.5 bg-[#0B0E14] border border-[#222B3D] rounded-xl text-white text-sm outline-none focus:border-[#CCFF00] transition-colors uppercase"
+                      className="w-full px-4 py-2.5 bg-[#242626] border border-[#2a2c2c] rounded-xl text-white text-sm outline-none focus:border-[#CCFF00] transition-colors uppercase"
                     />
                   </div>
                   <div className="space-y-1.5">
@@ -1052,7 +1076,7 @@ const Clients = () => {
                       value={clientFormData.height_cm}
                       onChange={e => setClientFormData(p => ({ ...p, height_cm: e.target.value }))}
                       placeholder="175"
-                      className="w-full px-4 py-2.5 bg-[#0B0E14] border border-[#222B3D] rounded-xl text-white text-sm outline-none focus:border-[#CCFF00] transition-colors font-mono"
+                      className="w-full px-4 py-2.5 bg-[#242626] border border-[#2a2c2c] rounded-xl text-white text-sm outline-none focus:border-[#CCFF00] transition-colors font-mono"
                     />
                   </div>
                   <div className="space-y-1.5">
@@ -1063,7 +1087,7 @@ const Clients = () => {
                       value={clientFormData.weight_kg}
                       onChange={e => setClientFormData(p => ({ ...p, weight_kg: e.target.value }))}
                       placeholder="80.5"
-                      className="w-full px-4 py-2.5 bg-[#0B0E14] border border-[#222B3D] rounded-xl text-white text-sm outline-none focus:border-[#CCFF00] transition-colors font-mono"
+                      className="w-full px-4 py-2.5 bg-[#242626] border border-[#2a2c2c] rounded-xl text-white text-sm outline-none focus:border-[#CCFF00] transition-colors font-mono"
                     />
                   </div>
                   <div className="space-y-1.5">
@@ -1073,7 +1097,7 @@ const Clients = () => {
                       value={clientFormData.other_sports}
                       onChange={e => setClientFormData(p => ({ ...p, other_sports: e.target.value }))}
                       placeholder="Swimming, Football..."
-                      className="w-full px-4 py-2.5 bg-[#0B0E14] border border-[#222B3D] rounded-xl text-white text-sm outline-none focus:border-[#CCFF00] transition-colors"
+                      className="w-full px-4 py-2.5 bg-[#242626] border border-[#2a2c2c] rounded-xl text-white text-sm outline-none focus:border-[#CCFF00] transition-colors"
                     />
                   </div>
                   <div className="space-y-1.5">
@@ -1083,7 +1107,7 @@ const Clients = () => {
                       value={clientFormData.injuries}
                       onChange={e => setClientFormData(p => ({ ...p, injuries: e.target.value }))}
                       placeholder="Knee surgery..."
-                      className="w-full px-4 py-2.5 bg-[#0B0E14] border border-[#222B3D] rounded-xl text-white text-sm outline-none focus:border-[#CCFF00] transition-colors"
+                      className="w-full px-4 py-2.5 bg-[#242626] border border-[#2a2c2c] rounded-xl text-white text-sm outline-none focus:border-[#CCFF00] transition-colors"
                     />
                   </div>
                 </div>
@@ -1096,7 +1120,7 @@ const Clients = () => {
                 >
                   {clientFormData.has_conditions
                     ? <CheckSquare className="w-5 h-5 text-[#EF4444]" />
-                    : <Square className="w-5 h-5 text-[#222B3D] group-hover:text-slate-500" />}
+                    : <Square className="w-5 h-5 text-[#2a2c2c] group-hover:text-slate-500" />}
                   <span className="text-xs font-bold uppercase tracking-widest">Has medical conditions</span>
                 </button>
 
@@ -1108,7 +1132,7 @@ const Clients = () => {
                       value={clientFormData.medical_details}
                       onChange={e => setClientFormData(p => ({ ...p, medical_details: e.target.value }))}
                       placeholder="Describe the medical condition..."
-                      className="w-full px-4 py-2.5 bg-[#0B0E14] border border-[#222B3D] rounded-xl text-white text-sm outline-none focus:border-[#EF4444] transition-colors resize-none"
+                      className="w-full px-4 py-2.5 bg-[#242626] border border-[#2a2c2c] rounded-xl text-white text-sm outline-none focus:border-[#EF4444] transition-colors resize-none"
                     />
                   </div>
                 )}
@@ -1119,14 +1143,14 @@ const Clients = () => {
                     rows={2}
                     value={clientFormData.notes}
                     onChange={e => setClientFormData(p => ({ ...p, notes: e.target.value }))}
-                    className="w-full px-4 py-2.5 bg-[#0B0E14] border border-[#222B3D] rounded-xl text-white text-sm outline-none focus:border-[#CCFF00] transition-colors resize-none"
+                    className="w-full px-4 py-2.5 bg-[#242626] border border-[#2a2c2c] rounded-xl text-white text-sm outline-none focus:border-[#CCFF00] transition-colors resize-none"
                   />
                 </div>
               </div>
 
               {/* ── Initial Membership (only for new clients) ── */}
               {!editingClient && (
-                <div className="border-t border-[#222B3D] pt-6">
+                <div className="border-t border-[#2a2c2c] pt-6">
                   <div className="flex items-center justify-between mb-4">
                     <h4 className="text-xs font-black text-[#8B5CF6] uppercase tracking-widest">
                       Initial Subscription <span className="text-slate-600 font-bold ml-2">(Optional)</span>
@@ -1135,7 +1159,7 @@ const Clients = () => {
                       type="button"
                       onClick={() => setAddInitialMembership(p => !p)}
                       className={`relative w-10 h-5 rounded-full transition-colors focus:outline-none ${
-                        addInitialMembership ? 'bg-[#8B5CF6]' : 'bg-[#222B3D]'
+                        addInitialMembership ? 'bg-[#8B5CF6]' : 'bg-[#2a2c2c]'
                       }`}
                     >
                       <span className={`absolute top-0.5 left-0.5 w-4 h-4 rounded-full bg-white shadow transition-transform ${
@@ -1145,14 +1169,14 @@ const Clients = () => {
                   </div>
 
                   {addInitialMembership && (
-                    <div className="bg-[#0B0E14] border border-[#222B3D] rounded p-4 space-y-4">
+                    <div className="bg-[#161717] border border-[#2a2c2c] rounded p-4 space-y-4">
                       <div className="grid grid-cols-2 gap-4">
                         <div className="space-y-1.5 col-span-2">
                           <label className="text-slate-400 text-[10px] font-bold uppercase tracking-widest">Package</label>
                           <select
                             value={subFormData.package_id}
                             onChange={e => handlePackageSelect(e.target.value)}
-                            className="w-full px-4 py-2.5 bg-[#121721] border border-[#222B3D] rounded-xl text-white text-sm outline-none focus:border-[#8B5CF6] transition-colors uppercase"
+                            className="w-full px-4 py-2.5 bg-[#242626] border border-[#2a2c2c] rounded-xl text-white text-sm outline-none focus:border-[#8B5CF6] transition-colors uppercase"
                           >
                             <option value="">SELECT A PLAN...</option>
                             {packages.map(pkg => (
@@ -1168,7 +1192,7 @@ const Clients = () => {
                           <DateInput
                             value={subFormData.start_date}
                             onChange={(iso) => setSubFormData(p => ({ ...p, start_date: iso }))}
-                            className="w-full px-4 py-2.5 bg-[#0B0E14] border border-[#222B3D] rounded-xl text-white text-sm outline-none focus:border-[#CCFF00] transition-colors font-mono"
+                            className="w-full px-4 py-2.5 bg-[#242626] border border-[#2a2c2c] rounded-xl text-white text-sm outline-none focus:border-[#CCFF00] transition-colors font-mono"
                           />
                         </div>
 
@@ -1179,7 +1203,7 @@ const Clients = () => {
                             value={subFormData.price}
                             onChange={e => setSubFormData(p => ({ ...p, price: e.target.value }))}
                             placeholder="0"
-                            className="w-full px-4 py-2.5 bg-[#121721] border border-[#222B3D] rounded-xl text-white text-sm outline-none focus:border-[#8B5CF6] transition-colors font-mono"
+                            className="w-full px-4 py-2.5 bg-[#242626] border border-[#2a2c2c] rounded-xl text-white text-sm outline-none focus:border-[#8B5CF6] transition-colors font-mono"
                           />
                         </div>
 
@@ -1190,13 +1214,13 @@ const Clients = () => {
                             value={subFormData.paid_amount}
                             onChange={e => setSubFormData(p => ({ ...p, paid_amount: e.target.value }))}
                             placeholder="0"
-                            className="w-full px-4 py-2.5 bg-[#121721] border border-[#222B3D] rounded-xl text-white text-sm outline-none focus:border-[#8B5CF6] transition-colors font-mono"
+                            className="w-full px-4 py-2.5 bg-[#242626] border border-[#2a2c2c] rounded-xl text-white text-sm outline-none focus:border-[#8B5CF6] transition-colors font-mono"
                           />
                         </div>
                       </div>
 
                       {/* Visual Pricing Summary Box */}
-                      <div className="p-3 bg-[#121721] border border-[#222B3D] rounded-xl space-y-1.5 text-xs">
+                      <div className="p-3 bg-[#242626] border border-[#2a2c2c] rounded-xl space-y-1.5 text-xs">
                         <div className="flex justify-between text-slate-400">
                           <span>Package Price:</span>
                           <span className="font-mono text-white font-bold">{Number(subFormData.price || 0)} EGP</span>
@@ -1205,7 +1229,7 @@ const Clients = () => {
                           <span>Paid Amount:</span>
                           <span className="font-mono text-emerald-400 font-bold">{Number(subFormData.paid_amount !== '' && subFormData.paid_amount !== undefined ? subFormData.paid_amount : subFormData.price || 0)} EGP</span>
                         </div>
-                        <div className="flex justify-between text-slate-400 border-t border-[#222B3D] pt-1.5">
+                        <div className="flex justify-between text-slate-400 border-t border-[#2a2c2c] pt-1.5">
                           <span>Remaining Debt:</span>
                           <span className={`font-mono ${Math.max(0, Number(subFormData.price || 0) - Number(subFormData.paid_amount !== '' && subFormData.paid_amount !== undefined ? subFormData.paid_amount : subFormData.price || 0)) > 0 ? 'text-amber-400 font-bold' : 'text-slate-500'}`}>
                             {Math.max(0, Number(subFormData.price || 0) - Number(subFormData.paid_amount !== '' && subFormData.paid_amount !== undefined ? subFormData.paid_amount : subFormData.price || 0))} EGP
@@ -1226,11 +1250,11 @@ const Clients = () => {
             </div>
 
             {/* Footer buttons */}
-            <div className="px-6 py-4 border-t border-[#222B3D] bg-[#0B0E14] flex justify-end gap-3 flex-shrink-0">
+            <div className="px-6 py-4 border-t border-[#2a2c2c] bg-[#161717] flex justify-end gap-3 flex-shrink-0">
               <button
                 type="button"
                 onClick={() => setIsFormModalOpen(false)}
-                className="px-4 py-2.5 bg-[#181E2A] hover:bg-[#222B3D] text-white border border-[#222B3D] rounded-xl text-xs font-bold uppercase tracking-wider transition-colors"
+                className="px-4 py-2.5 bg-[#202222] hover:bg-[#2a2c2c] text-white border border-[#2a2c2c] rounded-xl text-xs font-bold uppercase tracking-wider transition-colors"
               >Cancel</button>
 
               {!editingClient && addInitialMembership ? (

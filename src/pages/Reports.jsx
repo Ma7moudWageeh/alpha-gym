@@ -7,7 +7,7 @@ import DateInput from '../components/DateInput';
 
 const Reports = () => {
   const { user } = useContext(AuthContext);
-  const isOwner = user?.role === 'owner';
+  const isOwner = user?.role?.toLowerCase() === 'owner';
 
   const [timeframe, setTimeframe] = useState('month');
   const [customMonth, setCustomMonth] = useState(''); // today, week, month, all
@@ -135,7 +135,7 @@ const Reports = () => {
       </div>
 
       {/* Timeframe selector */}
-      <div className="flex space-x-2 bg-brand-panel p-1 rounded border border-[#222B3D] w-fit">
+      <div className="flex space-x-2 bg-brand-panel p-1 rounded border border-[#2a2c2c] w-fit">
         {[
           { key: 'today', label: 'Today' },
           { key: 'week', label: 'This Week' },
@@ -147,7 +147,7 @@ const Reports = () => {
             onClick={() => setTimeframe(tf.key)}
             className={`px-4 py-2.5 rounded-xl text-[10px] font-bold uppercase tracking-widest transition-colors ${
               timeframe === tf.key
-                ? 'bg-[#181E2A] text-white shadow'
+                ? 'bg-[#202222] text-white shadow'
                 : 'text-slate-400 hover:text-slate-200'
             }`}
           >
@@ -162,7 +162,7 @@ const Reports = () => {
         <>
           {/* Financial Summary Cards */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            <div className="card p-6 bg-brand-panel border-[#222B3D] flex justify-between items-start">
+            <div className="card p-6 bg-brand-panel border-[#2a2c2c] flex justify-between items-start">
           <div>
             <p className="text-[10px] font-bold uppercase tracking-widest text-slate-400">Total Revenue</p>
             <h3 className="text-3xl font-black font-display uppercase tracking-wider text-brand-success mt-2">{summary.revenue.toFixed(2)} EGP</h3>
@@ -175,7 +175,7 @@ const Reports = () => {
           </div>
         </div>
 
-        <div className="card p-6 bg-brand-panel border-[#222B3D] flex justify-between items-start">
+        <div className="card p-6 bg-brand-panel border-[#2a2c2c] flex justify-between items-start">
           <div>
             <p className="text-[10px] font-bold uppercase tracking-widest text-slate-400">Total Expenses</p>
             <h3 className="text-3xl font-black font-display uppercase tracking-wider text-brand-danger mt-2">{summary.expenses.toFixed(2)} EGP</h3>
@@ -188,7 +188,7 @@ const Reports = () => {
           </div>
         </div>
 
-        <div className="card p-6 bg-brand-panel border-[#222B3D] flex justify-between items-start">
+        <div className="card p-6 bg-brand-panel border-[#2a2c2c] flex justify-between items-start">
           <div>
             <p className="text-[10px] font-bold uppercase tracking-widest text-slate-400">Net Profit / Loss</p>
             <h3 className={`text-3xl font-black font-display uppercase tracking-wider mt-2 ${summary.netProfit >= 0 ? 'text-white' : 'text-brand-danger'}`}>
@@ -207,7 +207,7 @@ const Reports = () => {
       {/* Member & Package Analytics Section */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         {/* Client Status Distribution Card */}
-        <div className="card p-6 bg-brand-panel border-[#222B3D]">
+        <div className="card p-6 bg-brand-panel border-[#2a2c2c]">
           <h3 className="text-lg font-black font-display uppercase tracking-wider text-white mb-4 flex items-center">
             <PieChart className="w-5 h-5 mr-2 text-brand-info" /> Membership Distribution
           </h3>
@@ -215,7 +215,7 @@ const Reports = () => {
           {distribution ? (
             <div className="space-y-4">
               <div className="grid grid-cols-2 gap-4">
-                <div className="bg-[#0B0E14]/60 p-4 rounded border border-[#222B3D]">
+                <div className="bg-[#111111]/60 p-4 rounded border border-[#2a2c2c]">
                   <span className="text-xs text-slate-400 block font-medium">Active Members</span>
                   <div className="flex items-baseline justify-between mt-1">
                     <span className="text-2xl font-black font-display uppercase tracking-wider text-brand-success">{distribution.active.count}</span>
@@ -223,7 +223,7 @@ const Reports = () => {
                   </div>
                 </div>
 
-                <div className="bg-[#0B0E14]/60 p-4 rounded border border-[#222B3D]">
+                <div className="bg-[#111111]/60 p-4 rounded border border-[#2a2c2c]">
                   <span className="text-xs text-slate-400 block font-medium">Frozen Members</span>
                   <div className="flex items-baseline justify-between mt-1">
                     <span className="text-2xl font-black font-display uppercase tracking-wider text-brand-info">{distribution.frozen.count}</span>
@@ -231,7 +231,7 @@ const Reports = () => {
                   </div>
                 </div>
 
-                <div className="bg-[#0B0E14]/60 p-4 rounded border border-[#222B3D]">
+                <div className="bg-[#111111]/60 p-4 rounded border border-[#2a2c2c]">
                   <span className="text-xs text-slate-400 block font-medium">Expired Members</span>
                   <div className="flex items-baseline justify-between mt-1">
                     <span className="text-2xl font-black font-display uppercase tracking-wider text-brand-danger">{distribution.expired.count}</span>
@@ -239,7 +239,7 @@ const Reports = () => {
                   </div>
                 </div>
 
-                <div className="bg-[#0B0E14]/60 p-4 rounded border border-[#222B3D]">
+                <div className="bg-[#111111]/60 p-4 rounded border border-[#2a2c2c]">
                   <span className="text-xs text-slate-400 block font-medium">Total Registered</span>
                   <div className="flex items-baseline justify-between mt-1">
                     <span className="text-2xl font-black font-display uppercase tracking-wider text-white">{distribution.totalClients}</span>
@@ -254,7 +254,7 @@ const Reports = () => {
         </div>
 
         {/* Package Popularity Card */}
-        <div className="card p-6 bg-brand-panel border-[#222B3D]">
+        <div className="card p-6 bg-brand-panel border-[#2a2c2c]">
           <h3 className="text-lg font-black font-display uppercase tracking-wider text-white mb-4 flex items-center">
             <Award className="w-5 h-5 mr-2 text-brand-accent" /> Package Performance & Sales
           </h3>
@@ -262,7 +262,7 @@ const Reports = () => {
           {metrics?.packageStats ? (
             <div className="space-y-3">
               {metrics.packageStats.map((pkg, idx) => (
-                <div key={idx} className="bg-[#0B0E14]/60 p-3.5 rounded border border-[#222B3D] flex items-center justify-between">
+                <div key={idx} className="bg-[#111111]/60 p-3.5 rounded border border-[#2a2c2c] flex items-center justify-between">
                   <div>
                     <span className="font-semibold text-white text-sm">{pkg.title}</span>
                     <p className="text-xs text-slate-400 mt-0.5">{pkg.sales_count} subscriptions sold</p>
@@ -281,7 +281,7 @@ const Reports = () => {
 
       {/* Tabs & Table for Detailed Logs */}
       <div className="card overflow-hidden">
-        <div className="border-b border-[#222B3D] bg-brand-panel px-6 py-4 flex space-x-6">
+        <div className="border-b border-[#2a2c2c] bg-brand-panel px-6 py-4 flex space-x-6">
           <button
             onClick={() => setActiveTab('payments')}
             className={`font-semibold text-base transition-colors pb-1 border-b-2 ${
@@ -310,7 +310,7 @@ const Reports = () => {
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="bg-[#121721]/50 text-slate-300 text-sm">
+                <tr className="bg-[#202222]/50 text-slate-300 text-sm">
                   <th className="px-6 py-4 font-medium">Date</th>
                   <th className="px-6 py-4 font-medium">Client</th>
                   <th className="px-6 py-4 font-medium">Type / Package</th>
@@ -321,7 +321,7 @@ const Reports = () => {
               </thead>
               <tbody className="divide-y divide-slate-800">
                 {payments.map((p) => (
-                  <tr key={p.id} className="hover:bg-[#121721]/20 transition-colors">
+                  <tr key={p.id} className="hover:bg-[#202222]/20 transition-colors">
                     <td className="px-6 py-4 text-slate-400 text-sm font-mono">{formatDateDDMMYYYY(p.paid_at) || '-'}</td>
                     <td className="px-6 py-4 font-medium text-white">
                       {p.client_name || 'Client'} <span className="text-slate-500 text-xs font-mono">({p.client_code})</span>
@@ -339,7 +339,7 @@ const Reports = () => {
                           paid_amount: p.amount,
                           payment_date: p.paid_at?.split(' ')[0]
                         })}
-                        className="p-1.5 bg-[#121721] hover:bg-[#181E2A] text-brand-accent rounded-xl transition-colors border border-[#222B3D]"
+                        className="p-1.5 bg-[#202222] hover:bg-[#242626] text-brand-accent rounded-xl transition-colors border border-[#2a2c2c]"
                         title="Print Thermal Receipt"
                       >
                         <Printer className="w-4 h-4" />
@@ -361,7 +361,7 @@ const Reports = () => {
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="bg-[#121721]/50 text-slate-300 text-sm">
+                <tr className="bg-[#202222]/50 text-slate-300 text-sm">
                   <th className="px-6 py-4 font-medium">Date</th>
                   <th className="px-6 py-4 font-medium">Expense Title</th>
                   <th className="px-6 py-4 font-medium">Category</th>
@@ -372,11 +372,11 @@ const Reports = () => {
               </thead>
               <tbody className="divide-y divide-slate-800">
                 {expenses.map((e) => (
-                  <tr key={e.id} className="hover:bg-[#121721]/20 transition-colors">
+                  <tr key={e.id} className="hover:bg-[#202222]/20 transition-colors">
                     <td className="px-6 py-4 text-slate-400 text-sm font-mono">{formatDateDDMMYYYY(e.expense_date) || '—'}</td>
                     <td className="px-6 py-4 font-medium text-white">{e.title}</td>
                     <td className="px-6 py-4">
-                      <span className="px-2.5 py-0.5 rounded-full text-xs font-medium bg-[#181E2A] text-slate-300">
+                      <span className="px-2.5 py-0.5 rounded-full text-xs font-medium bg-[#202222] text-slate-300">
                         {e.category || 'Miscellaneous'}
                       </span>
                     </td>
@@ -406,9 +406,9 @@ const Reports = () => {
 
       {/* Log Expense Modal — always available across all timeframe tabs */}
       {isExpenseModalOpen && (
-        <div className="fixed inset-0 bg-[#0B0E14]/80 flex items-center justify-center p-4 z-[70]">
-          <div className="bg-brand-surface border border-[#222B3D] rounded-2xl shadow-2xl w-full max-w-md overflow-hidden">
-            <div className="px-6 py-4 border-b border-[#222B3D] flex justify-between items-center bg-brand-panel">
+        <div className="fixed inset-0 bg-[#111111]/80 flex items-center justify-center p-4 z-[70]">
+          <div className="bg-brand-surface border border-[#2a2c2c] rounded-2xl shadow-2xl w-full max-w-md overflow-hidden">
+            <div className="px-6 py-4 border-b border-[#2a2c2c] flex justify-between items-center bg-brand-panel">
               <h3 className="text-lg font-black font-display uppercase tracking-wider text-white">Log Expense</h3>
               <button onClick={() => setIsExpenseModalOpen(false)} className="text-slate-400 hover:text-white">
                 <X className="w-5 h-5" />
@@ -429,7 +429,7 @@ const Reports = () => {
                   value={expenseFormData.title}
                   onChange={(e) => setExpenseFormData(prev => ({ ...prev, title: e.target.value }))}
                   placeholder="e.g. July Electricity Bill"
-                  className="w-full px-4 py-2.5 bg-brand-panel border border-[#222B3D] rounded-xl text-white outline-none focus:border-brand-accent"
+                  className="w-full px-4 py-2.5 bg-brand-panel border border-[#2a2c2c] rounded-xl text-white outline-none focus:border-brand-accent"
                 />
               </div>
 
@@ -442,7 +442,7 @@ const Reports = () => {
                     value={expenseFormData.amount}
                     onChange={(e) => setExpenseFormData(prev => ({ ...prev, amount: e.target.value }))}
                     placeholder="150.00"
-                    className="w-full px-4 py-2.5 bg-brand-panel border border-[#222B3D] rounded-xl text-white outline-none focus:border-brand-accent"
+                    className="w-full px-4 py-2.5 bg-brand-panel border border-[#2a2c2c] rounded-xl text-white outline-none focus:border-brand-accent"
                   />
                 </div>
                 <div className="space-y-1">
@@ -450,7 +450,7 @@ const Reports = () => {
                   <select
                     value={expenseFormData.category}
                     onChange={(e) => setExpenseFormData(prev => ({ ...prev, category: e.target.value }))}
-                    className="w-full px-4 py-2.5 bg-brand-panel border border-[#222B3D] rounded-xl text-white outline-none"
+                    className="w-full px-4 py-2.5 bg-brand-panel border border-[#2a2c2c] rounded-xl text-white outline-none"
                   >
                     {categories.map(cat => (
                       <option key={cat} value={cat}>{cat}</option>
@@ -464,7 +464,7 @@ const Reports = () => {
                 <DateInput
                   value={expenseFormData.expense_date}
                   onChange={(iso) => setExpenseFormData(prev => ({ ...prev, expense_date: iso }))}
-                  className="w-full px-4 py-2.5 bg-brand-panel border border-[#222B3D] rounded-xl text-white outline-none focus:border-brand-accent font-mono"
+                  className="w-full px-4 py-2.5 bg-brand-panel border border-[#2a2c2c] rounded-xl text-white outline-none focus:border-brand-accent font-mono"
                 />
               </div>
 
@@ -474,15 +474,15 @@ const Reports = () => {
                   value={expenseFormData.notes}
                   onChange={(e) => setExpenseFormData(prev => ({ ...prev, notes: e.target.value }))}
                   rows="2"
-                  className="w-full px-4 py-2.5 bg-brand-panel border border-[#222B3D] rounded-xl text-white outline-none resize-none"
+                  className="w-full px-4 py-2.5 bg-brand-panel border border-[#2a2c2c] rounded-xl text-white outline-none resize-none"
                 ></textarea>
               </div>
 
-              <div className="flex justify-end space-x-3 pt-4 border-t border-[#222B3D]">
+              <div className="flex justify-end space-x-3 pt-4 border-t border-[#2a2c2c]">
                 <button
                   type="button"
                   onClick={() => setIsExpenseModalOpen(false)}
-                  className="px-4 py-2.5 bg-[#181E2A] hover:bg-slate-600 text-white rounded-xl text-[10px] font-bold uppercase tracking-widest"
+                  className="px-4 py-2.5 bg-[#202222] hover:bg-slate-600 text-white rounded-xl text-[10px] font-bold uppercase tracking-widest"
                 >
                   Cancel
                 </button>

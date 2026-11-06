@@ -43,11 +43,11 @@ export default function WhatsNewModal({ isOpen, onClose, currentVersion = "1.0.1
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4 animate-fade-in">
       <div 
-        className="w-full max-w-xl bg-[#121721] border border-[#222B3D] rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[85vh]"
+        className="w-full max-w-xl bg-[#1d1f1f] border border-[#2a2c2c] rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[85vh]"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="px-6 py-5 border-b border-[#222B3D] bg-[#0B0E14]/70 flex items-center justify-between" dir="rtl">
+        <div className="px-6 py-5 border-b border-[#2a2c2c] bg-[#161717]/70 flex items-center justify-between" dir="rtl">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-xl bg-[#CCFF00]/10 border border-[#CCFF00]/30 flex items-center justify-center text-[#CCFF00] shrink-0">
               <Sparkles className="w-5 h-5" />
@@ -66,7 +66,7 @@ export default function WhatsNewModal({ isOpen, onClose, currentVersion = "1.0.1
           </div>
           <button 
             onClick={onClose}
-            className="text-slate-400 hover:text-white p-2 rounded-xl hover:bg-[#181E2A] transition-colors cursor-pointer"
+            className="text-slate-400 hover:text-white p-2 rounded-xl hover:bg-[#202222] transition-colors cursor-pointer"
             aria-label="إغلاق"
             title="إغلاق"
           >
@@ -97,7 +97,7 @@ export default function WhatsNewModal({ isOpen, onClose, currentVersion = "1.0.1
         </div>
 
         {/* Footer */}
-        <div className="px-6 py-4 border-t border-[#222B3D] bg-[#0B0E14]/70 flex items-center justify-between" dir="rtl">
+        <div className="px-6 py-4 border-t border-[#2a2c2c] bg-[#161717]/70 flex items-center justify-between" dir="rtl">
           <p className="text-[11px] text-slate-500 font-medium">أحدث التحسينات والمميزات في Alpha Gym</p>
           <button
             onClick={onClose}

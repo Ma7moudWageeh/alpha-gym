@@ -16,7 +16,7 @@ const ProtectedRoute = ({ children }) => {
   const { user, loading } = useContext(AuthContext);
   
   if (loading) {
-    return <div className="min-h-screen bg-[#0B0E14] flex items-center justify-center">Loading...</div>;
+    return <div className="min-h-screen bg-[#111111] flex items-center justify-center">Loading...</div>;
   }
   
   if (!user) {
@@ -30,10 +30,11 @@ const OwnerRoute = ({ children }) => {
   const { user, loading } = useContext(AuthContext);
   
   if (loading) {
-    return <div className="min-h-screen bg-[#0B0E14] flex items-center justify-center">Loading...</div>;
+    return <div className="min-h-screen bg-[#111111] flex items-center justify-center">Loading...</div>;
   }
 
-  if (user?.role !== 'owner') {
+  const isOwner = user?.role?.toLowerCase() === 'owner';
+  if (!isOwner) {
     return <Navigate to="/dashboard" replace />;
   }
 
@@ -65,7 +66,7 @@ const AppEntry = () => {
 
   if (checking) {
     return (
-      <div className="min-h-screen bg-[#0B0E14] flex flex-col items-center justify-center">
+      <div className="min-h-screen bg-[#111111] flex flex-col items-center justify-center">
         {!imageError ? (
           <img
             src={logo}

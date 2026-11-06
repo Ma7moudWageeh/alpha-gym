@@ -25,7 +25,7 @@ function formatDateTime(isoStr) {
 
 const Settings = () => {
   const { user } = useContext(AuthContext);
-  const isOwner = user?.role === 'owner';
+  const isOwner = user?.role?.toLowerCase() === 'owner';
 
   const [activeTab, setActiveTab] = useState('packages'); // packages | backup | staff
   const [packages, setPackages] = useState([]);
@@ -640,12 +640,12 @@ const Settings = () => {
       </div>
 
       {/* Tabs Header */}
-      <div className="flex space-x-2 bg-brand-panel p-1 rounded border border-[#222B3D] w-fit flex-wrap gap-1">
+      <div className="flex space-x-2 bg-brand-panel p-1 rounded border border-[#2a2c2c] w-fit flex-wrap gap-1">
         <button
           onClick={() => setActiveTab('packages')}
           className={`px-5 py-2.5 rounded-xl text-sm font-semibold transition-colors flex items-center ${
             activeTab === 'packages'
-              ? 'bg-[#181E2A] text-white shadow'
+              ? 'bg-[#202222] text-white shadow'
               : 'text-slate-400 hover:text-slate-200'
           }`}
         >
@@ -656,7 +656,7 @@ const Settings = () => {
             onClick={() => setActiveTab('backup')}
             className={`px-5 py-2.5 rounded-xl text-sm font-semibold transition-colors flex items-center ${
               activeTab === 'backup'
-                ? 'bg-[#181E2A] text-white shadow'
+                ? 'bg-[#202222] text-white shadow'
                 : 'text-slate-400 hover:text-slate-200'
             }`}
           >
@@ -668,7 +668,7 @@ const Settings = () => {
             onClick={() => setActiveTab('staff')}
             className={`px-5 py-2.5 rounded-xl text-sm font-semibold transition-colors flex items-center ${
               activeTab === 'staff'
-                ? 'bg-[#181E2A] text-white shadow'
+                ? 'bg-[#202222] text-white shadow'
                 : 'text-slate-400 hover:text-slate-200'
             }`}
           >
@@ -679,7 +679,7 @@ const Settings = () => {
           onClick={() => setActiveTab('whatsapp')}
           className={`px-5 py-2.5 rounded-xl text-sm font-semibold transition-colors flex items-center ${
             activeTab === 'whatsapp'
-              ? 'bg-[#181E2A] text-white shadow'
+              ? 'bg-[#202222] text-white shadow'
               : 'text-slate-400 hover:text-slate-200'
           }`}
         >
@@ -690,7 +690,7 @@ const Settings = () => {
       {!isOwner && (
         <div className="bg-amber-500/10 border border-amber-500/20 rounded p-4 text-amber-400 text-sm flex items-center">
           <ShieldAlert className="w-5 h-5 mr-2 flex-shrink-0" />
-          <span>You are logged in as a <strong>Coach</strong>. Settings modifications, backups, and CSV exports are strictly restricted to Owners.</span>
+          <span>You are logged in as <strong>Reception</strong>. Settings modifications, backups, and CSV exports are strictly restricted to Owners.</span>
         </div>
       )}
 
@@ -718,7 +718,7 @@ const Settings = () => {
           )}
 
           <div className="card overflow-hidden">
-            <div className="px-6 py-4 border-b border-[#222B3D] bg-brand-panel">
+            <div className="px-6 py-4 border-b border-[#2a2c2c] bg-brand-panel">
               <h2 className="text-xl font-semibold text-white">Membership Plans</h2>
             </div>
 
@@ -728,7 +728,7 @@ const Settings = () => {
               <div className="overflow-x-auto">
                 <table className="w-full text-left border-collapse">
                   <thead>
-                    <tr className="bg-[#121721]/50 text-slate-300 text-sm">
+                    <tr className="bg-[#202222]/50 text-slate-300 text-sm">
                       <th className="px-6 py-4 font-medium">Package Name</th>
                       <th className="px-6 py-4 font-medium">Duration</th>
                       <th className="px-6 py-4 font-medium">Price</th>
@@ -739,7 +739,7 @@ const Settings = () => {
                   </thead>
                   <tbody className="divide-y divide-slate-800">
                     {packages.map((pkg) => (
-                      <tr key={pkg.id} className="hover:bg-[#121721]/20 transition-colors">
+                      <tr key={pkg.id} className="hover:bg-[#202222]/20 transition-colors">
                         <td className="px-6 py-4 font-medium text-white">{pkg.title}</td>
                         <td className="px-6 py-4 text-slate-300">{pkg.duration_days} days</td>
                         <td className="px-6 py-4 text-slate-300">{Number(pkg.default_price).toFixed(2)} EGP</td>
@@ -814,7 +814,7 @@ const Settings = () => {
           )}
 
           {/* Auto-Backup Status Badge */}
-          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between p-4 bg-[#121721] rounded-2xl border border-[#222B3D] gap-3">
+          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between p-4 bg-[#161717] rounded-2xl border border-[#2a2c2c] gap-3">
             <div className="flex items-center gap-3">
               <span className="flex h-3 w-3 relative flex-shrink-0">
                 <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
@@ -839,7 +839,7 @@ const Settings = () => {
           </div>
 
           {/* Local Backup Directory & Storage Management Card */}
-          <div className="card p-5 bg-[#121721] rounded-2xl border border-[#222B3D] space-y-3">
+          <div className="card p-5 bg-[#161717] rounded-2xl border border-[#2a2c2c] space-y-3">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div className="flex items-center gap-3">
                 <div className="p-2.5 bg-brand-accent/10 rounded-xl border border-brand-accent/20 flex-shrink-0">
@@ -859,7 +859,7 @@ const Settings = () => {
                 type="button"
                 onClick={handleOpenBackupFolder}
                 disabled={isOpeningFolder}
-                className="px-4 py-2 bg-[#181E2A] hover:bg-[#222B3D] active:scale-95 text-white font-bold text-xs rounded-xl border border-[#222B3D] hover:border-slate-600 transition-all flex items-center gap-2 self-start sm:self-auto cursor-pointer flex-shrink-0"
+                className="px-4 py-2 bg-[#202222] hover:bg-[#2a2c2c] active:scale-95 text-white font-bold text-xs rounded-xl border border-[#2a2c2c] hover:border-slate-600 transition-all flex items-center gap-2 self-start sm:self-auto cursor-pointer flex-shrink-0"
                 title="Open Folder in Windows File Explorer"
               >
                 <FolderOpen className="w-4 h-4 text-[#CCFF00]" />
@@ -868,7 +868,7 @@ const Settings = () => {
             </div>
 
             {backupFolderPath && (
-              <div className="flex items-center gap-2 px-3.5 py-2.5 bg-[#0B0E14] border border-[#222B3D] rounded-xl text-xs font-mono text-slate-300 overflow-x-auto select-all">
+              <div className="flex items-center gap-2 px-3.5 py-2.5 bg-[#242626] border border-[#2a2c2c] rounded-xl text-xs font-mono text-slate-300 overflow-x-auto select-all">
                 <span className="text-slate-500 flex-shrink-0 font-bold">📁 Path:</span>
                 <span className="truncate">{backupFolderPath}</span>
               </div>
@@ -878,9 +878,9 @@ const Settings = () => {
           {/* ══════════════════════════════════════════════════════════════════════ */}
           {/* Telegram Cloud Sync Section                                         */}
           {/* ══════════════════════════════════════════════════════════════════════ */}
-          <div className="card p-6 bg-brand-panel border-[#222B3D] space-y-6 rounded-2xl">
+          <div className="card p-6 bg-brand-panel border-[#2a2c2c] space-y-6 rounded-2xl">
             {/* Header & Status & Auto-Sync Toggle */}
-            <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-[#222B3D]">
+            <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-[#2a2c2c]">
               <div className="flex items-start sm:items-center gap-3.5">
                 <div className="p-3 bg-sky-500/10 rounded-xl border border-sky-500/20 flex-shrink-0">
                   <Send className="w-6 h-6 text-sky-400 rotate-[-20deg]" />
@@ -923,7 +923,7 @@ const Settings = () => {
 
                 {/* Toggle Enable Auto-Sync */}
                 {telegramConfig.verified && (
-                  <div className="flex items-center gap-2.5 bg-[#121721] px-3.5 py-1.5 rounded-xl border border-[#222B3D] flex-shrink-0">
+                  <div className="flex items-center gap-2.5 bg-[#161717] px-3.5 py-1.5 rounded-xl border border-[#2a2c2c] flex-shrink-0">
                     <span className="text-xs font-bold text-slate-300">Daily Automated Backup</span>
                     <button
                       type="button"
@@ -969,7 +969,7 @@ const Settings = () => {
             {telegramConfig.verified ? (
               <div className="space-y-6 animate-in fade-in duration-200">
                 {/* Verified Destination Badge / Info */}
-                <div className="p-4 bg-[#121721] border border-emerald-500/30 rounded-xl flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                <div className="p-4 bg-[#161717] border border-emerald-500/30 rounded-xl flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
                   <div className="flex items-center gap-3">
                     <div className="p-2.5 bg-emerald-500/10 rounded-xl text-emerald-400 border border-emerald-500/20 flex-shrink-0">
                       <ShieldCheck className="w-5 h-5 text-emerald-400" />
@@ -979,7 +979,7 @@ const Settings = () => {
                         <span className="text-xs font-bold text-slate-300 uppercase tracking-wider">
                           Verified Destination:
                         </span>
-                        <span className="font-mono text-xs font-bold text-emerald-400 px-2.5 py-0.5 bg-[#0B0F17] rounded-lg border border-emerald-500/30">
+                        <span className="font-mono text-xs font-bold text-emerald-400 px-2.5 py-0.5 bg-[#111111] rounded-lg border border-emerald-500/30">
                           {telegramConfig.chatId}
                         </span>
                       </div>
@@ -998,7 +998,7 @@ const Settings = () => {
                     <button
                       type="button"
                       onClick={handleOpenOfficialBot}
-                      className="py-1.5 px-3 bg-[#1e293b] hover:bg-[#283548] border border-slate-700 hover:border-sky-500/50 text-slate-300 hover:text-white text-xs font-semibold rounded-lg transition-colors flex items-center gap-1.5"
+                      className="py-1.5 px-3 bg-[#202222] hover:bg-[#2a2c2c] border border-slate-700 hover:border-sky-500/50 text-slate-300 hover:text-white text-xs font-semibold rounded-lg transition-colors flex items-center gap-1.5"
                     >
                       <Send className="w-3.5 h-3.5 rotate-[-20deg] text-sky-400" />
                       <span>Bot Chat</span>
@@ -1056,7 +1056,7 @@ const Settings = () => {
                 {/* 2-Step Configuration Grid */}
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
                   {/* Step 1: Start Official Bot */}
-                  <div className="p-4 bg-[#121721] rounded-xl border border-[#222B3D] flex flex-col justify-between space-y-3">
+                  <div className="p-4 bg-[#161717] rounded-xl border border-[#2a2c2c] flex flex-col justify-between space-y-3">
                     <div className="space-y-1.5">
                       <div className="flex items-center gap-2">
                         <span className="w-5 h-5 rounded-full bg-sky-500/20 text-sky-400 text-xs font-black flex items-center justify-center border border-sky-500/30 flex-shrink-0">
@@ -1071,7 +1071,7 @@ const Settings = () => {
                     <button
                       type="button"
                       onClick={handleOpenOfficialBot}
-                      className="w-full py-2.5 px-4 bg-[#1e293b] hover:bg-[#283548] border border-sky-500/30 hover:border-sky-500 text-sky-400 hover:text-white font-bold text-xs rounded-xl transition-all flex items-center justify-center gap-2"
+                      className="w-full py-2.5 px-4 bg-[#202222] hover:bg-[#2a2c2c] border border-sky-500/30 hover:border-sky-500 text-sky-400 hover:text-white font-bold text-xs rounded-xl transition-all flex items-center justify-center gap-2"
                     >
                       <Send className="w-4 h-4 rotate-[-20deg]" />
                       <span>Open Official Bot (@AlphaSupportingBot)</span>
@@ -1080,7 +1080,7 @@ const Settings = () => {
                   </div>
 
                   {/* Step 2: Enter Account Link Code (Chat ID) */}
-                  <div className="p-4 bg-[#121721] rounded-xl border border-[#222B3D] flex flex-col justify-between space-y-3">
+                  <div className="p-4 bg-[#161717] rounded-xl border border-[#2a2c2c] flex flex-col justify-between space-y-3">
                     <div className="space-y-1.5">
                       <div className="flex items-center gap-2">
                         <span className="w-5 h-5 rounded-full bg-sky-500/20 text-sky-400 text-xs font-black flex items-center justify-center border border-sky-500/30 flex-shrink-0">
@@ -1102,7 +1102,7 @@ const Settings = () => {
                         onChange={(e) => setTelegramConfig(prev => ({ ...prev, chatId: e.target.value }))}
                         placeholder="e.g. 1478770811"
                         disabled={otpSent}
-                        className="flex-1 px-4 py-2.5 bg-[#0B0F17] border border-[#222B3D] focus:border-sky-500 disabled:opacity-60 rounded-xl text-white text-xs font-mono placeholder:text-slate-600 transition-colors focus:outline-none"
+                        className="flex-1 px-4 py-2.5 bg-[#111111] border border-[#2a2c2c] focus:border-sky-500 disabled:opacity-60 rounded-xl text-white text-xs font-mono placeholder:text-slate-600 transition-colors focus:outline-none"
                       />
                       <button
                         type="button"
@@ -1128,8 +1128,8 @@ const Settings = () => {
 
                 {/* OTP Confirmation Box (State A, Step 3) */}
                 {otpSent && (
-                  <div className="p-5 bg-[#0B0F17] border border-sky-500/40 rounded-xl space-y-4 animate-in fade-in duration-200">
-                    <div className="flex items-center justify-between flex-wrap gap-2 pb-2 border-b border-[#1E293B]">
+                  <div className="p-5 bg-[#111111] border border-sky-500/40 rounded-xl space-y-4 animate-in fade-in duration-200">
+                    <div className="flex items-center justify-between flex-wrap gap-2 pb-2 border-b border-[#2a2c2c]">
                       <div className="flex items-center gap-2">
                         <ShieldCheck className="w-4 h-4 text-sky-400" />
                         <h4 className="text-xs font-bold text-white uppercase tracking-wider">
@@ -1150,7 +1150,7 @@ const Settings = () => {
                         value={otpCode}
                         onChange={(e) => setOtpCode(e.target.value.replace(/\D/g, ''))}
                         placeholder="123456"
-                        className="px-4 py-2.5 bg-[#121721] border border-sky-500/50 focus:border-sky-400 rounded-xl text-white text-center text-lg font-mono tracking-widest placeholder:text-slate-600 transition-colors focus:outline-none w-full sm:w-44"
+                        className="px-4 py-2.5 bg-[#161717] border border-sky-500/50 focus:border-sky-400 rounded-xl text-white text-center text-lg font-mono tracking-widest placeholder:text-slate-600 transition-colors focus:outline-none w-full sm:w-44"
                       />
 
                       <button
@@ -1188,7 +1188,7 @@ const Settings = () => {
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             {/* Export Full Backup */}
-            <div className="card p-6 bg-brand-panel border-[#222B3D] space-y-4">
+            <div className="card p-6 bg-brand-panel border-[#2a2c2c] space-y-4">
               <div className="flex items-center space-x-3">
                 <div className="p-3 bg-brand-accent/10 rounded-xl border border-brand-accent/20">
                   <Download className="w-6 h-6 text-brand-accent" />
@@ -1221,7 +1221,7 @@ const Settings = () => {
             </div>
 
             {/* Restore Full Backup */}
-            <div className="card p-6 bg-brand-panel border-[#222B3D] space-y-4">
+            <div className="card p-6 bg-brand-panel border-[#2a2c2c] space-y-4">
               <div className="flex items-center space-x-3">
                 <div className="p-3 bg-rose-500/10 rounded-xl border border-rose-500/20">
                   <Upload className="w-6 h-6 text-rose-400" />
@@ -1255,7 +1255,7 @@ const Settings = () => {
           </div>
 
           {/* Data Export Section */}
-          <div className="card p-6 bg-brand-panel border-[#222B3D] space-y-4">
+          <div className="card p-6 bg-brand-panel border-[#2a2c2c] space-y-4">
             <div className="flex items-center space-x-3">
               <div className="p-3 bg-brand-success/10 rounded border border-brand-success/20">
                 <FileSpreadsheet className="w-6 h-6 text-brand-success" />
@@ -1270,14 +1270,14 @@ const Settings = () => {
               <button
                 onClick={handleExportClientsCsv}
                 disabled={!isOwner}
-                className="py-3 px-4 bg-[#121721] hover:bg-[#181E2A] disabled:opacity-50 text-white font-medium rounded border border-[#222B3D] flex items-center justify-center transition-colors"
+                className="py-3 px-4 bg-[#161717] hover:bg-[#202222] disabled:opacity-50 text-white font-medium rounded border border-[#2a2c2c] flex items-center justify-center transition-colors"
               >
                 <FileSpreadsheet className="w-4 h-4 mr-2 text-brand-success" /> Export Clients Roster (.CSV)
               </button>
               <button
                 onClick={handleExportFinancialsCsv}
                 disabled={!isOwner}
-                className="py-3 px-4 bg-[#121721] hover:bg-[#181E2A] disabled:opacity-50 text-white font-medium rounded border border-[#222B3D] flex items-center justify-center transition-colors"
+                className="py-3 px-4 bg-[#161717] hover:bg-[#202222] disabled:opacity-50 text-white font-medium rounded border border-[#2a2c2c] flex items-center justify-center transition-colors"
               >
                 <FileSpreadsheet className="w-4 h-4 mr-2 text-brand-success" /> Export Financial Ledger (.CSV)
               </button>
@@ -1285,7 +1285,7 @@ const Settings = () => {
           </div>
 
           {/* JSON Export / Import */}
-          <div className="card p-6 bg-brand-panel border-[#222B3D] space-y-4">
+          <div className="card p-6 bg-brand-panel border-[#2a2c2c] space-y-4">
             <div className="flex items-center space-x-3">
               <div className="p-3 bg-[#8B5CF6]/10 rounded border border-[#8B5CF6]/20">
                 <Database className="w-6 h-6 text-[#8B5CF6]" />
@@ -1299,14 +1299,14 @@ const Settings = () => {
               <button
                 onClick={handleExportJson}
                 disabled={!isOwner}
-                className="py-3 px-4 bg-[#121721] hover:bg-[#181E2A] disabled:opacity-50 text-white font-medium rounded border border-[#222B3D] flex items-center justify-center transition-colors"
+                className="py-3 px-4 bg-[#161717] hover:bg-[#202222] disabled:opacity-50 text-white font-medium rounded border border-[#2a2c2c] flex items-center justify-center transition-colors"
               >
                 <Download className="w-4 h-4 mr-2 text-[#8B5CF6]" /> Export Data (JSON)
               </button>
               <button
                 onClick={handleImportJson}
                 disabled={!isOwner}
-                className="py-3 px-4 bg-[#121721] hover:bg-[#181E2A] disabled:opacity-50 text-white font-medium rounded border border-[#222B3D] flex items-center justify-center transition-colors"
+                className="py-3 px-4 bg-[#161717] hover:bg-[#202222] disabled:opacity-50 text-white font-medium rounded border border-[#2a2c2c] flex items-center justify-center transition-colors"
               >
                 <Upload className="w-4 h-4 mr-2 text-[#8B5CF6]" /> Import Data (JSON)
               </button>
@@ -1353,7 +1353,7 @@ const Settings = () => {
           )}
 
           <div className="card overflow-hidden">
-            <div className="px-6 py-4 border-b border-[#222B3D] bg-brand-panel flex justify-between items-center">
+            <div className="px-6 py-4 border-b border-[#2a2c2c] bg-brand-panel flex justify-between items-center">
               <div>
                 <h2 className="text-xl font-semibold text-white">Staff Accounts</h2>
                 <p className="text-slate-400 text-sm mt-0.5">Manage system login accounts for staff members.</p>
@@ -1372,7 +1372,7 @@ const Settings = () => {
               <div className="overflow-x-auto">
                 <table className="w-full text-left border-collapse">
                   <thead>
-                    <tr className="bg-[#121721]/50 text-slate-300 text-sm">
+                    <tr className="bg-[#202222]/50 text-slate-300 text-sm">
                       <th className="px-6 py-4 font-medium">Full Name</th>
                       <th className="px-6 py-4 font-medium">Username</th>
                       <th className="px-6 py-4 font-medium">Role</th>
@@ -1381,37 +1381,39 @@ const Settings = () => {
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-800">
-                    {staffList.map(acc => (
-                      <tr key={acc.id} className="hover:bg-[#121721]/20 transition-colors">
-                        <td className="px-6 py-4 font-medium text-white">{acc.full_name}</td>
-                        <td className="px-6 py-4 text-slate-300 font-mono">{acc.username}</td>
-                        <td className="px-6 py-4">
-                          <span className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold border ${
-                            acc.role === 'owner'
-                              ? 'bg-[#CCFF00] text-black font-black uppercase tracking-wider/10 text-[#CCFF00] border-[#CCFF00]/20'
-                              : 'bg-[#181E2A] text-slate-300 border-slate-600'
-                          }`}>
-                            <Shield className="w-3 h-3" />
-                            {acc.role === 'owner' ? 'Owner' : 'Coach'}
-                          </span>
-                        </td>
-                        <td className="px-6 py-4 text-slate-400 text-sm">{acc.created_at ? formatDateDDMMYYYY(acc.created_at) : '—'}</td>
-                        <td className="px-6 py-4 text-right">
-                          {acc.role !== 'owner' && (
-                            <button
-                              onClick={() => handleDeleteStaff(acc.id, acc.username)}
-                              className="p-1.5 text-slate-400 hover:text-red-400 hover:bg-red-500/10 rounded-xl transition-colors"
-                              title="Delete Account"
-                            >
-                              <Trash2 className="w-4 h-4" />
-                            </button>
-                          )}
-                          {acc.role === 'owner' && (
-                            <span className="text-slate-600 text-xs italic">Protected</span>
-                          )}
-                        </td>
-                      </tr>
-                    ))}
+                    {staffList.map(acc => {
+                      const isPrimaryAccount = acc.role === 'owner' && (Number(acc.id) === 1 || acc.username === 'admin');
+                      return (
+                        <tr key={acc.id} className="hover:bg-[#202222]/20 transition-colors">
+                          <td className="px-6 py-4 font-medium text-white">{acc.full_name}</td>
+                          <td className="px-6 py-4 text-slate-300 font-mono">{acc.username}</td>
+                          <td className="px-6 py-4">
+                            <span className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold border ${
+                              isPrimaryAccount
+                                ? 'bg-[#CCFF00] text-black font-black uppercase tracking-wider border-[#CCFF00]/20'
+                                : 'bg-[#202222] text-slate-300 border-slate-600'
+                            }`}>
+                              <Shield className="w-3 h-3" />
+                              {isPrimaryAccount ? 'Owner' : 'Reception'}
+                            </span>
+                          </td>
+                          <td className="px-6 py-4 text-slate-400 text-sm">{acc.created_at ? formatDateDDMMYYYY(acc.created_at) : '—'}</td>
+                          <td className="px-6 py-4 text-right">
+                            {!isPrimaryAccount ? (
+                              <button
+                                onClick={() => handleDeleteStaff(acc.id, acc.username)}
+                                className="p-1.5 text-slate-400 hover:text-red-400 hover:bg-red-500/10 rounded-xl transition-colors"
+                                title="Delete Account"
+                              >
+                                <Trash2 className="w-4 h-4" />
+                              </button>
+                            ) : (
+                              <span className="text-slate-600 text-xs italic">Protected</span>
+                            )}
+                          </td>
+                        </tr>
+                      );
+                    })}
                     {staffList.length === 0 && (
                       <tr>
                         <td colSpan={5} className="px-6 py-10 text-center text-slate-500">No accounts found.</td>
@@ -1448,7 +1450,7 @@ const Settings = () => {
           )}
 
           {/* Variables guide panel */}
-          <div className="card p-5 bg-brand-panel border-[#222B3D]">
+          <div className="card p-5 bg-brand-panel border-[#2a2c2c]">
             <div className="flex items-start gap-3">
               <div className="p-2.5 bg-[#25D366]/10 rounded-lg border border-[#25D366]/20 flex-shrink-0">
                 <MessageSquare className="w-5 h-5 text-[#25D366]" />
@@ -1466,7 +1468,7 @@ const Settings = () => {
                   ].map(({ tag, label }) => (
                     <div
                       key={tag}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#181E2A] border border-[#222B3D] rounded-lg"
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#202222] border border-[#2a2c2c] rounded-lg"
                     >
                       <code className="text-[#25D366] font-mono text-xs font-bold">{tag}</code>
                       <span className="text-slate-400 text-xs">·</span>
@@ -1479,8 +1481,8 @@ const Settings = () => {
           </div>
 
           {/* Template cards */}
-          <div className="card bg-brand-panel border-[#222B3D] overflow-hidden">
-            <div className="px-6 py-4 border-b border-[#222B3D]">
+          <div className="card bg-brand-panel border-[#2a2c2c] overflow-hidden">
+            <div className="px-6 py-4 border-b border-[#2a2c2c]">
               <h2 className="text-xl font-semibold text-white">WhatsApp Message Templates</h2>
               <p className="text-slate-400 text-sm mt-0.5">Customize the messages sent to members for key events.</p>
             </div>
@@ -1525,12 +1527,12 @@ const Settings = () => {
                     value={waTemplates[key]}
                     onChange={(e) => setWaTemplates((prev) => ({ ...prev, [key]: e.target.value }))}
                     placeholder={placeholder}
-                    className={`w-full px-4 py-3 bg-[#121721] border border-[#222B3D] rounded-xl text-white text-sm outline-none resize-none transition-colors placeholder:text-slate-600 ${border}`}
+                    className={`w-full px-4 py-3 bg-[#161717] border border-[#2a2c2c] rounded-xl text-white text-sm outline-none resize-none transition-colors placeholder:text-slate-600 ${border}`}
                   />
                 </div>
               ))}
 
-              <div className="flex justify-end pt-2 border-t border-[#222B3D]">
+              <div className="flex justify-end pt-2 border-t border-[#2a2c2c]">
                 <button
                   onClick={handleSaveWaTemplates}
                   disabled={waSaving}
@@ -1546,7 +1548,7 @@ const Settings = () => {
       )}
 
       {/* System Information Section */}
-      <div className="card p-5 bg-brand-panel border-[#222B3D] flex items-center justify-between">
+      <div className="card p-5 bg-brand-panel border-[#2a2c2c] flex items-center justify-between">
         <div>
           <h4 className="text-sm font-semibold text-slate-200">System Information</h4>
           <p className="text-xs text-slate-400 mt-0.5">Alpha Gym Management Software &bull; v{packageJson.version}</p>
@@ -1568,9 +1570,9 @@ const Settings = () => {
 
       {/* Package Add/Edit Modal */}
       {isModalOpen && isOwner && (
-        <div className="fixed inset-0 bg-[#0B0E14]/80 flex items-center justify-center p-4 z-50">
-          <div className="bg-brand-surface border border-[#222B3D] rounded-2xl shadow-2xl w-full max-w-lg overflow-hidden flex flex-col max-h-[90vh]">
-            <div className="px-6 py-4 border-b border-[#222B3D] flex justify-between items-center">
+        <div className="fixed inset-0 bg-[#111111]/80 flex items-center justify-center p-4 z-50">
+          <div className="bg-brand-surface border border-[#2a2c2c] rounded-2xl shadow-2xl w-full max-w-lg overflow-hidden flex flex-col max-h-[90vh]">
+            <div className="px-6 py-4 border-b border-[#2a2c2c] flex justify-between items-center">
               <h3 className="text-lg font-black font-display uppercase tracking-wider text-white">{editingPkg ? 'Edit Package' : 'Add New Package'}</h3>
               <button onClick={() => setIsModalOpen(false)} className="text-slate-400 hover:text-white">
                 <X className="w-5 h-5" />
@@ -1592,7 +1594,7 @@ const Settings = () => {
                     name="title"
                     value={formData.title}
                     onChange={handleFormChange}
-                    className="w-full px-4 py-2.5 bg-brand-panel border border-[#222B3D] rounded-xl text-white outline-none focus:border-brand-accent"
+                    className="w-full px-4 py-2.5 bg-brand-panel border border-[#2a2c2c] rounded-xl text-white outline-none focus:border-brand-accent"
                     placeholder="e.g. 1 Month Standard"
                   />
                 </div>
@@ -1606,7 +1608,7 @@ const Settings = () => {
                       value={formData.duration_days}
                       onChange={handleFormChange}
                       min="1"
-                      className="w-full px-4 py-2.5 bg-brand-panel border border-[#222B3D] rounded-xl text-white outline-none focus:border-brand-accent"
+                      className="w-full px-4 py-2.5 bg-brand-panel border border-[#2a2c2c] rounded-xl text-white outline-none focus:border-brand-accent"
                       placeholder="30"
                     />
                   </div>
@@ -1619,7 +1621,7 @@ const Settings = () => {
                       onChange={handleFormChange}
                       min="0"
                       step="0.01"
-                      className="w-full px-4 py-2.5 bg-brand-panel border border-[#222B3D] rounded-xl text-white outline-none focus:border-brand-accent"
+                      className="w-full px-4 py-2.5 bg-brand-panel border border-[#2a2c2c] rounded-xl text-white outline-none focus:border-brand-accent"
                       placeholder="200"
                     />
                   </div>
@@ -1632,18 +1634,18 @@ const Settings = () => {
                     value={formData.description}
                     onChange={handleFormChange}
                     rows="3"
-                    className="w-full px-4 py-2.5 bg-brand-panel border border-[#222B3D] rounded-xl text-white outline-none resize-none"
+                    className="w-full px-4 py-2.5 bg-brand-panel border border-[#2a2c2c] rounded-xl text-white outline-none resize-none"
                     placeholder="Included perks..."
                   ></textarea>
                 </div>
               </form>
             </div>
             
-            <div className="px-6 py-4 border-t border-[#222B3D] bg-[#121721]/50 flex justify-end space-x-3">
+            <div className="px-6 py-4 border-t border-[#2a2c2c] bg-[#202222]/50 flex justify-end space-x-3">
               <button
                 type="button"
                 onClick={() => setIsModalOpen(false)}
-                className="px-4 py-2.5 bg-[#181E2A] hover:bg-slate-600 text-white rounded font-medium transition-colors"
+                className="px-4 py-2.5 bg-[#202222] hover:bg-slate-600 text-white rounded font-medium transition-colors"
               >
                 Cancel
               </button>
@@ -1661,9 +1663,9 @@ const Settings = () => {
 
       {/* Restore Confirmation Modal */}
       {isRestoreConfirmOpen && (
-        <div className="fixed inset-0 bg-[#0B0E14]/85 backdrop-blur-sm flex items-center justify-center p-4 z-[70]">
+        <div className="fixed inset-0 bg-[#111111]/85 backdrop-blur-sm flex items-center justify-center p-4 z-[70]">
           <div className="bg-brand-surface border border-rose-500/50 rounded-2xl shadow-2xl w-full max-w-md overflow-hidden space-y-4">
-            <div className="px-6 py-4 border-b border-[#222B3D] flex justify-between items-center bg-rose-500/10">
+            <div className="px-6 py-4 border-b border-[#2a2c2c] flex justify-between items-center bg-rose-500/10">
               <h3 className="text-sm sm:text-base font-black font-display uppercase tracking-wider text-rose-400 flex items-center gap-2">
                 <AlertTriangle className="w-5 h-5 text-rose-500 flex-shrink-0" />
                 ⚠️ DANGER: OVERWRITE EXISTING DATA
@@ -1678,17 +1680,17 @@ const Settings = () => {
                 Restoring will replace your active database and photos with the selected backup archive. An emergency safety copy will be saved automatically before restoring. The application will restart upon completion.
               </p>
 
-              <div className="p-3 bg-[#0B0E14] rounded-xl border border-[#222B3D] text-xs text-slate-400 space-y-1">
+              <div className="p-3 bg-[#242626] rounded-xl border border-[#2a2c2c] text-xs text-slate-400 space-y-1">
                 <p className="text-slate-300 font-semibold">• SQLite integrity check will run prior to applying changes.</p>
                 <p className="text-slate-300 font-semibold">• Current database & photos will be saved to <code className="text-brand-accent">pre_restore_backup/</code>.</p>
                 <p className="text-rose-400 font-semibold">• Data entered since this backup was created will be replaced.</p>
               </div>
 
-              <div className="flex justify-end space-x-3 pt-4 border-t border-[#222B3D]">
+              <div className="flex justify-end space-x-3 pt-4 border-t border-[#2a2c2c]">
                 <button
                   type="button"
                   onClick={() => setIsRestoreConfirmOpen(false)}
-                  className="px-4 py-2.5 bg-[#181E2A] hover:bg-slate-700 text-white rounded-xl text-xs font-bold uppercase tracking-wider transition-colors"
+                  className="px-4 py-2.5 bg-[#202222] hover:bg-slate-700 text-white rounded-xl text-xs font-bold uppercase tracking-wider transition-colors"
                 >
                   Cancel
                 </button>
@@ -1707,9 +1709,9 @@ const Settings = () => {
 
       {/* Factory Reset Modal */}
       {isFactoryResetOpen && isOwner && (
-        <div className="fixed inset-0 bg-[#0B0E14]/80 flex items-center justify-center p-4 z-[70]">
+        <div className="fixed inset-0 bg-[#111111]/80 flex items-center justify-center p-4 z-[70]">
           <div className="bg-brand-surface border border-brand-danger/50 rounded-2xl shadow-2xl w-full max-w-md overflow-hidden">
-            <div className="px-6 py-4 border-b border-[#222B3D] flex justify-between items-center bg-brand-danger/10">
+            <div className="px-6 py-4 border-b border-[#2a2c2c] flex justify-between items-center bg-brand-danger/10">
               <h3 className="text-lg font-black font-display uppercase tracking-wider text-brand-danger flex items-center">
                 <ShieldAlert className="w-5 h-5 mr-2" /> Reset All Data
               </h3>
@@ -1733,13 +1735,13 @@ const Settings = () => {
                 value={factoryResetPhrase}
                 onChange={(e) => setFactoryResetPhrase(e.target.value)}
                 placeholder="DELETE ALL DATA"
-                className="w-full px-4 py-2.5 bg-brand-panel border border-[#222B3D] rounded-xl text-white outline-none focus:border-brand-danger font-mono"
+                className="w-full px-4 py-2.5 bg-brand-panel border border-[#2a2c2c] rounded-xl text-white outline-none focus:border-brand-danger font-mono"
               />
-              <div className="flex justify-end space-x-3 pt-4 border-t border-[#222B3D]">
+              <div className="flex justify-end space-x-3 pt-4 border-t border-[#2a2c2c]">
                 <button
                   type="button"
                   onClick={() => setIsFactoryResetOpen(false)}
-                  className="px-4 py-2.5 bg-[#181E2A] hover:bg-slate-600 text-white rounded-xl text-[10px] font-bold uppercase tracking-widest"
+                  className="px-4 py-2.5 bg-[#202222] hover:bg-slate-600 text-white rounded-xl text-[10px] font-bold uppercase tracking-widest"
                 >
                   Cancel
                 </button>
@@ -1759,13 +1761,13 @@ const Settings = () => {
 
       {/* Add Staff Modal */}
       {isStaffModalOpen && isOwner && (
-        <div className="fixed inset-0 bg-[#0B0E14]/80 backdrop-blur-sm flex items-center justify-center p-4 z-50">
-          <div className="bg-brand-surface border border-[#222B3D] rounded-2xl shadow-2xl w-full max-w-md overflow-hidden flex flex-col">
-            <div className="px-6 py-4 border-b border-[#222B3D] flex justify-between items-center">
+        <div className="fixed inset-0 bg-[#111111]/80 backdrop-blur-sm flex items-center justify-center p-4 z-50">
+          <div className="bg-brand-surface border border-[#2a2c2c] rounded-2xl shadow-2xl w-full max-w-md overflow-hidden flex flex-col">
+            <div className="px-6 py-4 border-b border-[#2a2c2c] flex justify-between items-center">
               <h3 className="text-lg font-black font-display uppercase tracking-wider text-white flex items-center gap-2">
                 <Users className="w-5 h-5 text-[#CCFF00]" /> Add Staff Account
               </h3>
-              <button onClick={() => setIsStaffModalOpen(false)} className="text-slate-400 hover:text-white p-1.5 hover:bg-[#181E2A] rounded-xl transition-colors">
+              <button onClick={() => setIsStaffModalOpen(false)} className="text-slate-400 hover:text-white p-1.5 hover:bg-[#202222] rounded-xl transition-colors">
                 <X className="w-5 h-5" />
               </button>
             </div>
@@ -1780,7 +1782,7 @@ const Settings = () => {
                   value={staffForm.fullName}
                   onChange={e => setStaffForm(p => ({ ...p, fullName: e.target.value }))}
                   placeholder="e.g. Mohamed Ali"
-                  className="w-full px-4 py-2.5 bg-brand-panel border border-[#222B3D] rounded-xl text-white outline-none focus:border-[#CCFF00] transition-colors"
+                  className="w-full px-4 py-2.5 bg-brand-panel border border-[#2a2c2c] rounded-xl text-white outline-none focus:border-[#CCFF00] transition-colors"
                 />
               </div>
               <div className="space-y-1.5">
@@ -1790,7 +1792,7 @@ const Settings = () => {
                   value={staffForm.username}
                   onChange={e => setStaffForm(p => ({ ...p, username: e.target.value }))}
                   placeholder="e.g. staff01"
-                  className="w-full px-4 py-2.5 bg-brand-panel border border-[#222B3D] rounded-xl text-white outline-none focus:border-[#CCFF00] transition-colors"
+                  className="w-full px-4 py-2.5 bg-brand-panel border border-[#2a2c2c] rounded-xl text-white outline-none focus:border-[#CCFF00] transition-colors"
                 />
               </div>
               <div className="space-y-1.5">
@@ -1801,7 +1803,7 @@ const Settings = () => {
                     value={staffForm.password}
                     onChange={e => setStaffForm(p => ({ ...p, password: e.target.value }))}
                     placeholder="Min. 6 characters"
-                    className="w-full px-4 py-2.5 pr-12 bg-brand-panel border border-[#222B3D] rounded-xl text-white outline-none focus:border-[#CCFF00] transition-colors"
+                    className="w-full px-4 py-2.5 pr-12 bg-brand-panel border border-[#2a2c2c] rounded-xl text-white outline-none focus:border-[#CCFF00] transition-colors"
                   />
                   <button
                     type="button"
@@ -1812,8 +1814,8 @@ const Settings = () => {
                   </button>
                 </div>
               </div>
-              <div className="flex justify-end gap-3 pt-4 border-t border-[#222B3D]">
-                <button type="button" onClick={() => setIsStaffModalOpen(false)} className="px-4 py-2.5 bg-[#181E2A] hover:bg-slate-600 text-white rounded-xl text-[10px] font-bold uppercase tracking-widest transition-colors">Cancel</button>
+              <div className="flex justify-end gap-3 pt-4 border-t border-[#2a2c2c]">
+                <button type="button" onClick={() => setIsStaffModalOpen(false)} className="px-4 py-2.5 bg-[#202222] hover:bg-slate-600 text-white rounded-xl text-[10px] font-bold uppercase tracking-widest transition-colors">Cancel</button>
                 <button type="submit" className="px-5 py-2 bg-[#CCFF00] text-black font-black uppercase tracking-wider hover:bg-[#b8e600] text-black rounded-xl text-sm font-semibold shadow-lg shadow-[#CCFF00]/20 transition-colors">Create Account</button>
               </div>
             </form>
@@ -1823,15 +1825,15 @@ const Settings = () => {
 
       {/* Delete Package Confirmation Modal */}
       {isDeleteModalOpen && pkgToDelete && isOwner && (
-        <div className="fixed inset-0 bg-[#0B0E14]/80 backdrop-blur-sm flex items-center justify-center p-4 z-50">
+        <div className="fixed inset-0 bg-[#111111]/80 backdrop-blur-sm flex items-center justify-center p-4 z-50">
           <div className="bg-brand-surface border border-brand-danger/40 rounded-2xl shadow-2xl w-full max-w-md overflow-hidden flex flex-col">
-            <div className="px-6 py-4 border-b border-[#222B3D] flex justify-between items-center bg-brand-danger/10">
+            <div className="px-6 py-4 border-b border-[#2a2c2c] flex justify-between items-center bg-brand-danger/10">
               <h3 className="text-lg font-black font-display uppercase tracking-wider text-brand-danger flex items-center gap-2">
                 <Trash2 className="w-5 h-5" /> Delete Package
               </h3>
               <button 
                 onClick={() => { setIsDeleteModalOpen(false); setPkgToDelete(null); }} 
-                className="text-slate-400 hover:text-white p-1.5 hover:bg-[#181E2A] rounded-xl transition-colors"
+                className="text-slate-400 hover:text-white p-1.5 hover:bg-[#202222] rounded-xl transition-colors"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -1842,7 +1844,7 @@ const Settings = () => {
                 Are you sure you want to delete this package? This action cannot be undone.
               </p>
               {pkgToDelete && (
-                <div className="p-3 bg-[#121721] rounded-xl border border-slate-800 flex items-center justify-between">
+                <div className="p-3 bg-[#161717] rounded-xl border border-slate-800 flex items-center justify-between">
                   <div>
                     <div className="font-bold text-white text-sm">{pkgToDelete.title}</div>
                     <div className="text-xs text-slate-400">{pkgToDelete.duration_days} days &bull; {Number(pkgToDelete.default_price).toFixed(2)} EGP</div>
@@ -1853,12 +1855,12 @@ const Settings = () => {
                 </div>
               )}
 
-              <div className="flex justify-end space-x-3 pt-4 border-t border-[#222B3D]">
+              <div className="flex justify-end space-x-3 pt-4 border-t border-[#2a2c2c]">
                 <button
                   type="button"
                   disabled={deleteLoading}
                   onClick={() => { setIsDeleteModalOpen(false); setPkgToDelete(null); }}
-                  className="px-4 py-2.5 bg-[#181E2A] hover:bg-slate-700 text-white rounded-xl text-xs font-bold uppercase tracking-wider transition-colors"
+                  className="px-4 py-2.5 bg-[#202222] hover:bg-slate-700 text-white rounded-xl text-xs font-bold uppercase tracking-wider transition-colors"
                 >
                   Cancel
                 </button>
@@ -1885,15 +1887,15 @@ const Settings = () => {
 
       {/* Linked Records Notice Modal */}
       {linkedRecordsErrorModal.isOpen && (
-        <div className="fixed inset-0 bg-[#0B0E14]/80 backdrop-blur-sm flex items-center justify-center p-4 z-50">
+        <div className="fixed inset-0 bg-[#111111]/80 backdrop-blur-sm flex items-center justify-center p-4 z-50">
           <div className="bg-brand-surface border border-amber-500/40 rounded-2xl shadow-2xl w-full max-w-md overflow-hidden flex flex-col">
-            <div className="px-6 py-4 border-b border-[#222B3D] flex justify-between items-center bg-amber-500/10">
+            <div className="px-6 py-4 border-b border-[#2a2c2c] flex justify-between items-center bg-amber-500/10">
               <h3 className="text-lg font-black font-display uppercase tracking-wider text-amber-400 flex items-center gap-2">
                 <AlertTriangle className="w-5 h-5" /> Cannot Delete Package
               </h3>
               <button 
                 onClick={() => setLinkedRecordsErrorModal({ isOpen: false, pkg: null, message: '' })} 
-                className="text-slate-400 hover:text-white p-1.5 hover:bg-[#181E2A] rounded-xl transition-colors"
+                className="text-slate-400 hover:text-white p-1.5 hover:bg-[#202222] rounded-xl transition-colors"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -1908,11 +1910,11 @@ const Settings = () => {
                 Tip: Deactivating a package hides it from new subscriptions while preserving historical records for existing members.
               </div>
 
-              <div className="flex justify-end space-x-3 pt-4 border-t border-[#222B3D]">
+              <div className="flex justify-end space-x-3 pt-4 border-t border-[#2a2c2c]">
                 <button
                   type="button"
                   onClick={() => setLinkedRecordsErrorModal({ isOpen: false, pkg: null, message: '' })}
-                  className="px-4 py-2.5 bg-[#181E2A] hover:bg-slate-700 text-white rounded-xl text-xs font-bold uppercase tracking-wider transition-colors"
+                  className="px-4 py-2.5 bg-[#202222] hover:bg-slate-700 text-white rounded-xl text-xs font-bold uppercase tracking-wider transition-colors"
                 >
                   Close
                 </button>

@@ -717,10 +717,10 @@ ipcMain.handle('subscriptions:delete', async (event, args = {}) => {
     const subId = subscriptionId || id || subscription_id;
     if (!subId) return { success: false, error: 'Subscription ID is required' };
 
-    // RBAC Security Gate: Only 'admin' or 'owner' can delete subscriptions.
-    // If role is 'reception' (or anything other than admin/owner), reject immediately.
-    const effectiveRole = userRole || role;
-    if (effectiveRole !== 'owner' && effectiveRole !== 'admin') {
+    // RBAC Security Gate: Only 'owner' can delete subscriptions.
+    // If role is 'reception' (or anything other than owner), reject immediately.
+    const effectiveRole = (userRole || role || '').toLowerCase();
+    if (effectiveRole !== 'owner') {
       return { success: false, error: 'Unauthorized: Only gym owners can delete subscriptions' };
     }
 

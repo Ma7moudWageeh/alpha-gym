@@ -1,4 +1,18 @@
 /** @type {import('tailwindcss').Config} */
+const neutralCharcoal = {
+  50: '#f7f7f7',
+  100: '#e3e4e4',
+  200: '#c8caca',
+  300: '#a4a7a7',
+  400: '#868989',
+  500: '#6b6e6e',
+  600: '#494c4c',
+  700: '#2a2c2c', // Inputs, pills, hover states
+  800: '#202222', // Elevated cards, modals, dropdowns, table headers
+  900: '#161717', // Primary cards, sidebar, topnav, panels
+  950: '#111111', // Main app background canvas
+};
+
 export default {
   content: [
     './index.html',
@@ -10,11 +24,14 @@ export default {
         sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
       },
       colors: {
-        // Alpha Gym brand palette — matches design tokens in index.css
-        'bg-base':    '#090D16',
-        'bg-surface': '#0F172A',
-        'bg-card':    '#1E293B',
-        'accent':     '#F97316',
+        slate: neutralCharcoal,
+        gray: neutralCharcoal,
+        zinc: neutralCharcoal,
+        // Brand tokens mapped to charcoal theme
+        'bg-base':    '#111111',
+        'bg-surface': '#161717',
+        'bg-card':    '#202222',
+        'accent':     '#CCFF00',
         'emerald-gym': '#10B981',
         'ice':        '#38BDF8',
         'crimson':    '#EF4444',

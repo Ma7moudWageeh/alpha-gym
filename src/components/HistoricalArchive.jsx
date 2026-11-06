@@ -84,7 +84,7 @@ export default function HistoricalArchive() {
   return (
     <div className="space-y-6">
       {/* Timeline Selector */}
-      <div className="flex items-center space-x-4 bg-brand-panel p-4 rounded-xl border border-[#222B3D]">
+      <div className="flex items-center space-x-4 bg-brand-panel p-4 rounded-xl border border-[#2a2c2c]">
         <label htmlFor="month-selector" className="text-slate-400 font-bold uppercase tracking-widest text-sm">
           Select Archive Month:
         </label>
@@ -93,7 +93,7 @@ export default function HistoricalArchive() {
             id="month-selector"
             value={selectedMonth}
             onChange={(e) => setSelectedMonth(e.target.value)}
-            className="appearance-none bg-[#0B0E14] text-white font-semibold border border-[#222B3D] rounded-xl px-4 py-2.5 pr-10 focus:border-[#CCFF00] focus:outline-none transition-colors cursor-pointer"
+            className="appearance-none bg-[#242626] text-white font-semibold border border-[#2a2c2c] rounded-xl px-4 py-2.5 pr-10 focus:border-[#CCFF00] focus:outline-none transition-colors cursor-pointer"
           >
             {[...historicalData].reverse().map((data) => (
               <option key={data.month} value={data.month}>
@@ -111,21 +111,21 @@ export default function HistoricalArchive() {
 
       {monthDetails && (
         <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-          <div className="card p-5 bg-brand-panel border-[#222B3D]">
+          <div className="card p-5 bg-brand-panel border-[#2a2c2c]">
             <p className="text-[10px] font-bold uppercase tracking-widest text-slate-400">Total Revenue</p>
             <h3 className="text-2xl font-black font-display uppercase text-brand-success mt-1">{monthDetails.totalIncome.toFixed(2)} EGP</h3>
           </div>
-          <div className="card p-5 bg-brand-panel border-[#222B3D]">
+          <div className="card p-5 bg-brand-panel border-[#2a2c2c]">
             <p className="text-[10px] font-bold uppercase tracking-widest text-slate-400">Total Expenses</p>
             <h3 className="text-2xl font-black font-display uppercase text-brand-danger mt-1">{monthDetails.totalExpenses.toFixed(2)} EGP</h3>
           </div>
-          <div className="card p-5 bg-brand-panel border-[#222B3D] border-t-2" style={{ borderTopColor: monthDetails.netProfit >= 0 ? '#10B981' : '#EF4444' }}>
+          <div className="card p-5 bg-brand-panel border-[#2a2c2c] border-t-2" style={{ borderTopColor: monthDetails.netProfit >= 0 ? '#10B981' : '#EF4444' }}>
             <p className="text-[10px] font-bold uppercase tracking-widest text-slate-400">Net Profit</p>
             <h3 className={`text-2xl font-black font-display uppercase mt-1 ${monthDetails.netProfit >= 0 ? 'text-brand-success' : 'text-brand-danger'}`}>
               {monthDetails.netProfit.toFixed(2)} EGP
             </h3>
           </div>
-          <div className="card p-5 bg-brand-panel border-[#222B3D]">
+          <div className="card p-5 bg-brand-panel border-[#2a2c2c]">
             <p className="text-[10px] font-bold uppercase tracking-widest text-slate-400">Active Subscriptions</p>
             <h3 className="text-2xl font-black font-display uppercase text-white mt-1">{monthDetails.subscriptionCount}</h3>
           </div>
@@ -134,17 +134,17 @@ export default function HistoricalArchive() {
 
       {/* Visual Analytics Charts */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <div className="card p-5 bg-brand-panel border-[#222B3D] h-80 flex flex-col">
+        <div className="card p-5 bg-brand-panel border-[#2a2c2c] h-80 flex flex-col">
           <h3 className="text-sm font-black font-display tracking-wider uppercase text-white mb-4">Revenue vs Expenses</h3>
           <div className="flex-1">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={historicalData} margin={{ top: 5, right: 10, left: -20, bottom: 5 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#222B3D" vertical={false} />
+                <CartesianGrid strokeDasharray="3 3" stroke="#2a2c2c" vertical={false} />
                 <XAxis dataKey="month" stroke="#64748b" tick={{ fill: '#64748b', fontSize: 10 }} axisLine={false} tickLine={false} />
                 <YAxis stroke="#64748b" tick={{ fill: '#64748b', fontSize: 10 }} axisLine={false} tickLine={false} />
                 <RechartsTooltip 
-                  cursor={{ fill: '#181E2A' }} 
-                  contentStyle={{ backgroundColor: '#0B0E14', borderColor: '#222B3D', color: '#fff', borderRadius: '8px' }} 
+                  cursor={{ fill: '#202222' }} 
+                  contentStyle={{ backgroundColor: '#161717', borderColor: '#2a2c2c', color: '#fff', borderRadius: '8px' }} 
                   itemStyle={{ fontWeight: 'bold' }}
                 />
                 <Legend iconType="circle" wrapperStyle={{ fontSize: '10px' }} />
@@ -155,7 +155,7 @@ export default function HistoricalArchive() {
           </div>
         </div>
         
-        <div className="card p-5 bg-brand-panel border-[#222B3D] h-80 flex flex-col">
+        <div className="card p-5 bg-brand-panel border-[#2a2c2c] h-80 flex flex-col">
           <h3 className="text-sm font-black font-display tracking-wider uppercase text-white mb-4">Net Profit Trend</h3>
           <div className="flex-1">
             <ResponsiveContainer width="100%" height="100%">
@@ -166,11 +166,11 @@ export default function HistoricalArchive() {
                     <stop offset="95%" stopColor="#CCFF00" stopOpacity={0}/>
                   </linearGradient>
                 </defs>
-                <CartesianGrid strokeDasharray="3 3" stroke="#222B3D" vertical={false} />
+                <CartesianGrid strokeDasharray="3 3" stroke="#2a2c2c" vertical={false} />
                 <XAxis dataKey="month" stroke="#64748b" tick={{ fill: '#64748b', fontSize: 10 }} axisLine={false} tickLine={false} />
                 <YAxis stroke="#64748b" tick={{ fill: '#64748b', fontSize: 10 }} axisLine={false} tickLine={false} />
                 <RechartsTooltip 
-                  contentStyle={{ backgroundColor: '#0B0E14', borderColor: '#222B3D', color: '#fff', borderRadius: '8px' }}
+                  contentStyle={{ backgroundColor: '#161717', borderColor: '#2a2c2c', color: '#fff', borderRadius: '8px' }}
                 />
                 <Area type="monotone" dataKey="netProfit" name="Net Profit" stroke="#CCFF00" strokeWidth={3} fillOpacity={1} fill="url(#colorProfit)" />
               </AreaChart>
@@ -182,7 +182,7 @@ export default function HistoricalArchive() {
       {/* Itemized Audit Logs */}
       {monthDetails && (
         <div className="card overflow-hidden">
-          <div className="border-b border-[#222B3D] bg-brand-panel px-6 py-4 flex space-x-6 items-center justify-between">
+          <div className="border-b border-[#2a2c2c] bg-brand-panel px-6 py-4 flex space-x-6 items-center justify-between">
             <div className="flex space-x-6">
               <button
                 onClick={() => setActiveTab('income')}
@@ -207,21 +207,21 @@ export default function HistoricalArchive() {
             </div>
           </div>
           
-          <div className="bg-[#0B0E14]">
+          <div className="bg-[#161717]">
             {activeTab === 'income' ? (
               <div className="overflow-x-auto max-h-96">
                 <table className="w-full text-left border-collapse">
                   <thead>
-                    <tr className="bg-[#121721] text-slate-400 text-xs uppercase tracking-widest font-black sticky top-0">
+                    <tr className="bg-[#202222] text-slate-400 text-xs uppercase tracking-widest font-black sticky top-0">
                       <th className="px-5 py-3">Date</th>
                       <th className="px-5 py-3">Client</th>
                       <th className="px-5 py-3">Package / Type</th>
                       <th className="px-5 py-3 text-right">Amount</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#222B3D] text-sm">
+                  <tbody className="divide-y divide-[#2a2c2c] text-sm">
                     {monthDetails.incomeItems.map((item, idx) => (
-                      <tr key={idx} className="hover:bg-[#121721]/50 transition-colors">
+                      <tr key={idx} className="hover:bg-[#202222]/50 transition-colors">
                         <td className="px-5 py-3 text-slate-400 font-mono text-xs">{formatDateDDMMYYYY(item.date) || '—'}</td>
                         <td className="px-5 py-3 text-white font-bold">{item.client_name || 'Walk-in'}</td>
                         <td className="px-5 py-3 text-slate-300">{item.package_title || item.type}</td>
@@ -240,19 +240,19 @@ export default function HistoricalArchive() {
               <div className="overflow-x-auto max-h-96">
                 <table className="w-full text-left border-collapse">
                   <thead>
-                    <tr className="bg-[#121721] text-slate-400 text-xs uppercase tracking-widest font-black sticky top-0">
+                    <tr className="bg-[#202222] text-slate-400 text-xs uppercase tracking-widest font-black sticky top-0">
                       <th className="px-5 py-3">Date</th>
                       <th className="px-5 py-3">Category</th>
                       <th className="px-5 py-3">Description</th>
                       <th className="px-5 py-3 text-right">Amount</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#222B3D] text-sm">
+                  <tbody className="divide-y divide-[#2a2c2c] text-sm">
                     {monthDetails.expenseItems.map((item, idx) => (
-                      <tr key={idx} className="hover:bg-[#121721]/50 transition-colors">
+                      <tr key={idx} className="hover:bg-[#202222]/50 transition-colors">
                         <td className="px-5 py-3 text-slate-400 font-mono text-xs">{formatDateDDMMYYYY(item.date) || '—'}</td>
                         <td className="px-5 py-3">
-                          <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-[#181E2A] text-slate-300">
+                          <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-[#202222] text-slate-300">
                             {item.category || 'Miscellaneous'}
                           </span>
                         </td>

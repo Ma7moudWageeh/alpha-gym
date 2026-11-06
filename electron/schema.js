@@ -8,7 +8,7 @@ function initSchema(dbInstance = db) {
       full_name   TEXT    NOT NULL,
       username    TEXT    NOT NULL UNIQUE,
       password    TEXT    NOT NULL,
-      role        TEXT    NOT NULL CHECK(role IN ('owner','admin')),
+      role        TEXT    NOT NULL CHECK(role IN ('owner','reception')),
       master_pin  TEXT,
       created_at  DATETIME DEFAULT CURRENT_TIMESTAMP
     );

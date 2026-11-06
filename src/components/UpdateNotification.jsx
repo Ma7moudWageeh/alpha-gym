@@ -57,7 +57,7 @@ export default function UpdateNotification() {
   if (updateState === 'hidden') return null;
 
   return (
-    <div className="fixed top-6 right-6 z-50 w-96 bg-[#0F172A] border border-slate-700/60 rounded-2xl shadow-2xl overflow-hidden animate-in fade-in slide-in-from-top-4 duration-300">
+    <div className="fixed top-6 right-6 z-50 w-96 bg-[#1d1f1f] border border-[#2a2c2c] rounded-2xl shadow-2xl overflow-hidden animate-in fade-in slide-in-from-top-4 duration-300">
       <div className="p-4">
         {updateState === 'available' && (
           <div className="flex flex-col gap-3">

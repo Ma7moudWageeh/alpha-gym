@@ -68,7 +68,7 @@ const EditClientFormField = ({ label, value, onChange, type = 'text', placeholde
       <DateInput
         value={value}
         onChange={onChange}
-        className="w-full px-3 py-2.5 bg-[#0B0E14] border border-[#222B3D] rounded-xl text-white outline-none focus:border-[#CCFF00] transition-colors text-sm font-mono"
+        className="w-full px-3 py-2.5 bg-[#242626] border border-[#2a2c2c] rounded-xl text-white outline-none focus:border-[#CCFF00] transition-colors text-sm font-mono"
       />
     ) : (
       <input
@@ -76,7 +76,7 @@ const EditClientFormField = ({ label, value, onChange, type = 'text', placeholde
         value={value}
         onChange={onChange}
         placeholder={placeholder}
-        className="w-full px-3 py-2.5 bg-[#0B0E14] border border-[#222B3D] rounded-xl text-white outline-none focus:border-[#CCFF00] transition-colors text-sm"
+        className="w-full px-3 py-2.5 bg-[#242626] border border-[#2a2c2c] rounded-xl text-white outline-none focus:border-[#CCFF00] transition-colors text-sm"
       />
     )}
   </div>
@@ -127,11 +127,11 @@ const EditClientModal = ({ client, packages, onClose, onSaved }) => {
   };
 
   return (
-    <div className="fixed inset-0 bg-[#0B0E14]/80 backdrop-blur-sm flex items-center justify-center p-4 z-50">
-      <div className="bg-[#121721] border border-[#222B3D] rounded-2xl shadow-2xl w-full max-w-2xl flex flex-col max-h-[90vh]">
-        <div className="px-6 py-4 border-b border-[#222B3D] flex justify-between items-center flex-shrink-0">
+    <div className="fixed inset-0 bg-[#111111]/80 backdrop-blur-sm flex items-center justify-center p-4 z-50">
+      <div className="bg-[#1d1f1f] border border-[#2a2c2c] rounded-2xl shadow-2xl w-full max-w-2xl flex flex-col max-h-[90vh]">
+        <div className="px-6 py-4 border-b border-[#2a2c2c] flex justify-between items-center flex-shrink-0">
           <h3 className="text-lg font-black font-display uppercase tracking-wider text-white">Edit Client</h3>
-          <button onClick={onClose} className="p-1.5 text-slate-400 hover:text-white hover:bg-[#181E2A] rounded-xl transition-colors">
+          <button onClick={onClose} className="p-1.5 text-slate-400 hover:text-white hover:bg-[#202222] rounded-xl transition-colors">
             <X className="w-5 h-5" />
           </button>
         </div>
@@ -206,7 +206,7 @@ const EditClientModal = ({ client, packages, onClose, onSaved }) => {
               <label className="text-slate-300 text-[10px] font-bold uppercase tracking-widest">Medical Details</label>
               <textarea rows={2} value={form.medical_details}
                 onChange={e => setForm(p => ({ ...p, medical_details: e.target.value }))}
-                className="w-full px-3 py-2.5 bg-[#0B0E14] border border-[#222B3D] rounded-xl text-white outline-none focus:border-[#CCFF00] transition-colors text-sm resize-none"
+                className="w-full px-3 py-2.5 bg-[#242626] border border-[#2a2c2c] rounded-xl text-white outline-none focus:border-[#CCFF00] transition-colors text-sm resize-none"
               />
             </div>
           )}
@@ -214,12 +214,12 @@ const EditClientModal = ({ client, packages, onClose, onSaved }) => {
             <label className="text-slate-300 text-[10px] font-bold uppercase tracking-widest">Internal Notes</label>
             <textarea rows={2} value={form.notes}
               onChange={e => setForm(p => ({ ...p, notes: e.target.value }))}
-              className="w-full px-3 py-2.5 bg-[#0B0E14] border border-[#222B3D] rounded-xl text-white outline-none focus:border-[#CCFF00] transition-colors text-sm resize-none"
+              className="w-full px-3 py-2.5 bg-[#242626] border border-[#2a2c2c] rounded-xl text-white outline-none focus:border-[#CCFF00] transition-colors text-sm resize-none"
             />
           </div>
         </div>
-        <div className="px-6 py-4 border-t border-[#222B3D] bg-[#121721]/40 flex justify-end gap-3 flex-shrink-0">
-          <button onClick={onClose} className="px-4 py-2.5 bg-[#181E2A] hover:bg-slate-600 text-white rounded-xl text-[10px] font-bold uppercase tracking-widest transition-colors">Cancel</button>
+        <div className="px-6 py-4 border-t border-[#2a2c2c] bg-[#161717]/40 flex justify-end gap-3 flex-shrink-0">
+          <button onClick={onClose} className="px-4 py-2.5 bg-[#202222] hover:bg-slate-600 text-white rounded-xl text-[10px] font-bold uppercase tracking-widest transition-colors">Cancel</button>
           <button onClick={save} disabled={saving} className="px-5 py-2 bg-[#CCFF00] text-black font-black uppercase tracking-wider hover:bg-[#b8e600] disabled:opacity-60 text-black rounded-xl text-sm font-semibold transition-colors">
             {saving ? 'Saving…' : 'Save Changes'}
           </button>
@@ -328,18 +328,18 @@ const SubscriptionModal = ({ client, packages, isRenew, onClose, onSaved }) => {
   };
 
   return (
-    <div className="fixed inset-0 bg-[#0B0E14]/80 backdrop-blur-sm flex items-center justify-center p-4 z-50">
-      <div className="bg-[#121721] border border-[#222B3D] rounded-2xl shadow-2xl w-full max-w-md flex flex-col">
-        <div className="px-6 py-4 border-b border-[#222B3D] flex justify-between items-center">
+    <div className="fixed inset-0 bg-[#111111]/80 backdrop-blur-sm flex items-center justify-center p-4 z-50">
+      <div className="bg-[#1d1f1f] border border-[#2a2c2c] rounded-2xl shadow-2xl w-full max-w-md flex flex-col">
+        <div className="px-6 py-4 border-b border-[#2a2c2c] flex justify-between items-center">
           <h3 className="text-lg font-black font-display uppercase tracking-wider text-white">{isRenew ? 'Renew Subscription' : 'New Subscription'}</h3>
-          <button onClick={onClose} className="p-1.5 text-slate-400 hover:text-white hover:bg-[#181E2A] rounded-xl transition-colors"><X className="w-5 h-5" /></button>
+          <button onClick={onClose} className="p-1.5 text-slate-400 hover:text-white hover:bg-[#202222] rounded-xl transition-colors"><X className="w-5 h-5" /></button>
         </div>
         <div className="p-6 space-y-4">
           {error && <div className="flex items-center gap-2 bg-red-500/10 border border-red-500/30 text-red-400 p-3 rounded-xl text-sm"><AlertCircle className="w-4 h-4 flex-shrink-0" />{error}</div>}
           <div className="space-y-1.5">
             <label className="text-slate-300 text-[10px] font-bold uppercase tracking-widest">Package</label>
             <select value={form.package_id} onChange={e => handlePkgSelect(e.target.value)}
-              className="w-full px-4 py-2.5 bg-[#0B0E14] border border-[#222B3D] rounded-xl text-white outline-none focus:border-[#CCFF00] transition-colors">
+              className="w-full px-4 py-2.5 bg-[#242626] border border-[#2a2c2c] rounded-xl text-white outline-none focus:border-[#CCFF00] transition-colors">
               <option value="">Select package…</option>
               {packages.map(p => <option key={p.id} value={p.id}>{p.title} ({p.duration_days}d) — {p.default_price} EGP</option>)}
             </select>
@@ -352,7 +352,7 @@ const SubscriptionModal = ({ client, packages, isRenew, onClose, onSaved }) => {
           )}
 
           {hasActivePlan && (
-            <div className="space-y-2 p-3 bg-[#0B0E14] border border-[#222B3D] rounded-xl text-xs">
+            <div className="space-y-2 p-3 bg-[#242626] border border-[#2a2c2c] rounded-xl text-xs">
               <label className="flex items-center gap-2 cursor-pointer text-slate-300">
                 <input
                   type="radio"
@@ -383,7 +383,7 @@ const SubscriptionModal = ({ client, packages, isRenew, onClose, onSaved }) => {
                 value={hasActivePlan && stackAfterCurrent ? computedStartDate : form.start_date}
                 onChange={(iso) => setForm(p => ({ ...p, start_date: iso }))}
                 disabled={hasActivePlan && stackAfterCurrent}
-                className={`w-full px-3 py-2 bg-[#0B0E14] border border-[#222B3D] rounded-xl text-white outline-none focus:border-[#CCFF00] transition-colors font-mono text-sm ${hasActivePlan && stackAfterCurrent ? 'opacity-70 cursor-not-allowed' : ''}`}
+                className={`w-full px-3 py-2 bg-[#242626] border border-[#2a2c2c] rounded-xl text-white outline-none focus:border-[#CCFF00] transition-colors font-mono text-sm ${hasActivePlan && stackAfterCurrent ? 'opacity-70 cursor-not-allowed' : ''}`}
               />
             </div>
             <div className="space-y-1.5">
@@ -399,7 +399,7 @@ const SubscriptionModal = ({ client, packages, isRenew, onClose, onSaved }) => {
                     paid_amount: p.paid_amount === p.price ? val : p.paid_amount
                   }));
                 }}
-                className="w-full px-3 py-2 bg-[#0B0E14] border border-[#222B3D] rounded-xl text-white outline-none focus:border-[#CCFF00] transition-colors text-sm"
+                className="w-full px-3 py-2 bg-[#242626] border border-[#2a2c2c] rounded-xl text-white outline-none focus:border-[#CCFF00] transition-colors text-sm"
               />
             </div>
             <div className="space-y-1.5">
@@ -408,13 +408,13 @@ const SubscriptionModal = ({ client, packages, isRenew, onClose, onSaved }) => {
                 type="number"
                 value={form.paid_amount}
                 onChange={e => setForm(p => ({ ...p, paid_amount: e.target.value }))}
-                className="w-full px-3 py-2 bg-[#0B0E14] border border-[#222B3D] rounded-xl text-white outline-none focus:border-[#CCFF00] transition-colors text-sm"
+                className="w-full px-3 py-2 bg-[#242626] border border-[#2a2c2c] rounded-xl text-white outline-none focus:border-[#CCFF00] transition-colors text-sm"
               />
             </div>
           </div>
 
           {/* Pricing Breakdown Box */}
-          <div className="p-3 bg-[#0B0E14] border border-[#222B3D] rounded-xl space-y-1 text-xs">
+          <div className="p-3 bg-[#242626] border border-[#2a2c2c] rounded-xl space-y-1 text-xs">
             <div className="flex justify-between text-slate-400">
               <span>Package Price:</span>
               <span className="font-semibold text-white">{planPrice} EGP</span>
@@ -423,7 +423,7 @@ const SubscriptionModal = ({ client, packages, isRenew, onClose, onSaved }) => {
               <span>Paid Amount:</span>
               <span className="font-semibold text-white">{paidAmount} EGP</span>
             </div>
-            <div className={`flex justify-between border-t border-[#222B3D] pt-1 ${remainingAmount > 0 ? 'text-amber-400 font-bold' : 'text-slate-400'}`}>
+            <div className={`flex justify-between border-t border-[#2a2c2c] pt-1 ${remainingAmount > 0 ? 'text-amber-400 font-bold' : 'text-slate-400'}`}>
               <span>Remaining Debt:</span>
               <span>{remainingAmount} EGP</span>
             </div>
@@ -438,12 +438,12 @@ const SubscriptionModal = ({ client, packages, isRenew, onClose, onSaved }) => {
             <label className="text-slate-300 text-[10px] font-bold uppercase tracking-widest">Note (optional)</label>
             <input type="text" value={form.note} onChange={e => setForm(p => ({ ...p, note: e.target.value }))}
               placeholder="Cash, Card, etc."
-              className="w-full px-4 py-2.5 bg-[#0B0E14] border border-[#222B3D] rounded-xl text-white outline-none focus:border-[#CCFF00] transition-colors" />
+              className="w-full px-4 py-2.5 bg-[#242626] border border-[#2a2c2c] rounded-xl text-white outline-none focus:border-[#CCFF00] transition-colors" />
           </div>
         </div>
-        <div className="px-6 py-4 border-t border-[#222B3D] bg-[#121721]/40 flex justify-end gap-3">
-          <button onClick={onClose} className="px-4 py-2.5 bg-[#181E2A] hover:bg-slate-600 text-white rounded-xl text-[10px] font-bold uppercase tracking-widest transition-colors">Cancel</button>
-          <button onClick={() => submit(false)} disabled={saving} className="px-4 py-2.5 bg-[#181E2A] hover:bg-slate-600 border border-slate-600 text-white rounded-xl text-[10px] font-bold uppercase tracking-widest transition-colors">Save</button>
+        <div className="px-6 py-4 border-t border-[#2a2c2c] bg-[#161717]/40 flex justify-end gap-3">
+          <button onClick={onClose} className="px-4 py-2.5 bg-[#202222] hover:bg-slate-600 text-white rounded-xl text-[10px] font-bold uppercase tracking-widest transition-colors">Cancel</button>
+          <button onClick={() => submit(false)} disabled={saving} className="px-4 py-2.5 bg-[#202222] hover:bg-slate-600 border border-slate-600 text-white rounded-xl text-[10px] font-bold uppercase tracking-widest transition-colors">Save</button>
           <button onClick={() => submit(true)} disabled={saving} className="flex items-center gap-2 px-4 py-2.5 bg-[#CCFF00] text-black font-black uppercase tracking-wider hover:bg-[#b8e600] disabled:opacity-60 text-black rounded-xl text-sm font-semibold transition-colors">
             <Printer className="w-4 h-4" />{saving ? 'Saving…' : 'Save & Print'}
           </button>
@@ -549,14 +549,14 @@ const EditSubscriptionModal = ({ subscription, packages, onClose, onSaved }) => 
   };
 
   return (
-    <div className="fixed inset-0 bg-[#0B0E14]/80 backdrop-blur-sm flex items-center justify-center p-4 z-50">
-      <div className="bg-[#121721] border border-[#222B3D] rounded-2xl shadow-2xl w-full max-w-md flex flex-col">
-        <div className="px-6 py-4 border-b border-[#222B3D] flex justify-between items-center">
+    <div className="fixed inset-0 bg-[#111111]/80 backdrop-blur-sm flex items-center justify-center p-4 z-50">
+      <div className="bg-[#1d1f1f] border border-[#2a2c2c] rounded-2xl shadow-2xl w-full max-w-md flex flex-col">
+        <div className="px-6 py-4 border-b border-[#2a2c2c] flex justify-between items-center">
           <h3 className="text-lg font-black font-display uppercase tracking-wider text-white flex items-center gap-2">
             <Edit2 className="w-5 h-5 text-[#CCFF00]" />
             Edit Subscription
           </h3>
-          <button onClick={onClose} className="p-1.5 text-slate-400 hover:text-white hover:bg-[#181E2A] rounded-xl transition-colors">
+          <button onClick={onClose} className="p-1.5 text-slate-400 hover:text-white hover:bg-[#202222] rounded-xl transition-colors">
             <X className="w-5 h-5" />
           </button>
         </div>
@@ -575,7 +575,7 @@ const EditSubscriptionModal = ({ subscription, packages, onClose, onSaved }) => 
             <select
               value={form.package_id}
               onChange={e => handlePkgSelect(e.target.value)}
-              className="w-full px-4 py-2.5 bg-[#0B0E14] border border-[#222B3D] rounded-xl text-white outline-none focus:border-[#CCFF00] transition-colors text-sm"
+              className="w-full px-4 py-2.5 bg-[#242626] border border-[#2a2c2c] rounded-xl text-white outline-none focus:border-[#CCFF00] transition-colors text-sm"
             >
               <option value="">Select package…</option>
               {packages.map(p => (
@@ -593,7 +593,7 @@ const EditSubscriptionModal = ({ subscription, packages, onClose, onSaved }) => 
               <DateInput
                 value={form.start_date}
                 onChange={handleStartDateChange}
-                className="w-full px-3 py-2 bg-[#0B0E14] border border-[#222B3D] rounded-xl text-white outline-none focus:border-[#CCFF00] transition-colors font-mono text-sm"
+                className="w-full px-3 py-2 bg-[#242626] border border-[#2a2c2c] rounded-xl text-white outline-none focus:border-[#CCFF00] transition-colors font-mono text-sm"
               />
             </div>
             <div className="space-y-1.5">
@@ -601,7 +601,7 @@ const EditSubscriptionModal = ({ subscription, packages, onClose, onSaved }) => 
               <DateInput
                 value={form.end_date}
                 onChange={(iso) => setForm(p => ({ ...p, end_date: iso }))}
-                className="w-full px-3 py-2 bg-[#0B0E14] border border-[#222B3D] rounded-xl text-white outline-none focus:border-[#CCFF00] transition-colors font-mono text-sm"
+                className="w-full px-3 py-2 bg-[#242626] border border-[#2a2c2c] rounded-xl text-white outline-none focus:border-[#CCFF00] transition-colors font-mono text-sm"
               />
             </div>
           </div>
@@ -622,7 +622,7 @@ const EditSubscriptionModal = ({ subscription, packages, onClose, onSaved }) => 
                     paid_amount: p.paid_amount === p.price ? val : p.paid_amount
                   }));
                 }}
-                className="w-full px-3 py-2 bg-[#0B0E14] border border-[#222B3D] rounded-xl text-white outline-none focus:border-[#CCFF00] transition-colors text-sm"
+                className="w-full px-3 py-2 bg-[#242626] border border-[#2a2c2c] rounded-xl text-white outline-none focus:border-[#CCFF00] transition-colors text-sm"
               />
             </div>
             <div className="space-y-1.5">
@@ -632,13 +632,13 @@ const EditSubscriptionModal = ({ subscription, packages, onClose, onSaved }) => 
                 step="0.01"
                 value={form.paid_amount}
                 onChange={e => setForm(p => ({ ...p, paid_amount: e.target.value }))}
-                className="w-full px-3 py-2 bg-[#0B0E14] border border-[#222B3D] rounded-xl text-white outline-none focus:border-[#CCFF00] transition-colors text-sm"
+                className="w-full px-3 py-2 bg-[#242626] border border-[#2a2c2c] rounded-xl text-white outline-none focus:border-[#CCFF00] transition-colors text-sm"
               />
             </div>
           </div>
 
           {/* Pricing Breakdown Card */}
-          <div className="p-3 bg-[#0B0E14] border border-[#222B3D] rounded-xl space-y-1 text-xs">
+          <div className="p-3 bg-[#242626] border border-[#2a2c2c] rounded-xl space-y-1 text-xs">
             <div className="flex justify-between text-slate-400">
               <span>Subscription Price:</span>
               <span className="font-semibold text-white">{planPrice} EGP</span>
@@ -647,7 +647,7 @@ const EditSubscriptionModal = ({ subscription, packages, onClose, onSaved }) => 
               <span>Paid to Date:</span>
               <span className="font-semibold text-[#CCFF00]">{paidAmount} EGP</span>
             </div>
-            <div className={`flex justify-between border-t border-[#222B3D] pt-1 ${remainingAmount > 0 ? 'text-amber-400 font-bold' : 'text-slate-400'}`}>
+            <div className={`flex justify-between border-t border-[#2a2c2c] pt-1 ${remainingAmount > 0 ? 'text-amber-400 font-bold' : 'text-slate-400'}`}>
               <span>Remaining Balance / Debt:</span>
               <span>{remainingAmount} EGP</span>
             </div>
@@ -661,16 +661,16 @@ const EditSubscriptionModal = ({ subscription, packages, onClose, onSaved }) => 
               value={form.note}
               onChange={e => setForm(p => ({ ...p, note: e.target.value }))}
               placeholder="e.g. Upgraded package, date correction"
-              className="w-full px-4 py-2.5 bg-[#0B0E14] border border-[#222B3D] rounded-xl text-white outline-none focus:border-[#CCFF00] transition-colors text-sm"
+              className="w-full px-4 py-2.5 bg-[#242626] border border-[#2a2c2c] rounded-xl text-white outline-none focus:border-[#CCFF00] transition-colors text-sm"
             />
           </div>
         </div>
 
-        <div className="px-6 py-4 border-t border-[#222B3D] bg-[#121721]/40 flex justify-end gap-3">
+        <div className="px-6 py-4 border-t border-[#2a2c2c] bg-[#161717]/40 flex justify-end gap-3">
           <button
             type="button"
             onClick={onClose}
-            className="px-4 py-2.5 bg-[#181E2A] hover:bg-slate-700 text-white rounded-xl text-[10px] font-bold uppercase tracking-widest transition-colors"
+            className="px-4 py-2.5 bg-[#202222] hover:bg-slate-700 text-white rounded-xl text-[10px] font-bold uppercase tracking-widest transition-colors"
           >
             Cancel
           </button>
@@ -694,8 +694,8 @@ const ClientProfile = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const { user } = useContext(AuthContext);
-  const isOwner = user?.role === 'owner';
-  const canDeleteSub = user?.role === 'owner' || user?.role === 'admin';
+  const isOwner = user?.role?.toLowerCase() === 'owner';
+  const canDeleteSub = isOwner;
 
   const handleBack = () => {
     if (location.state?.from) {
@@ -1002,7 +1002,7 @@ const ClientProfile = () => {
         <div className="flex items-center gap-2 flex-shrink-0">
           <button
             onClick={() => setShowEditModal(true)}
-            className="flex items-center gap-2 px-4 py-2.5 bg-[#121721] hover:bg-[#181E2A] border border-[#222B3D] text-white rounded-xl text-[10px] font-bold uppercase tracking-widest transition-colors"
+            className="flex items-center gap-2 px-4 py-2.5 bg-[#161717] hover:bg-[#202222] border border-[#2a2c2c] text-white rounded-xl text-[10px] font-bold uppercase tracking-widest transition-colors"
           >
             <Edit2 className="w-4 h-4" /> Edit
           </button>
@@ -1047,7 +1047,7 @@ const ClientProfile = () => {
             {/* Enlarged Avatar Container */}
             <div className="relative group">
               <div
-                className={`w-32 h-32 rounded-2xl bg-[#0B0E14] shadow-lg flex items-center justify-center relative overflow-hidden cursor-pointer transition-all duration-300 hover:scale-[1.02] ${getAvatarGlowClass(client)}`}
+                className={`w-32 h-32 rounded-2xl bg-[#111111] shadow-lg flex items-center justify-center relative overflow-hidden cursor-pointer transition-all duration-300 hover:scale-[1.02] ${getAvatarGlowClass(client)}`}
                 onClick={(e) => {
                   e.stopPropagation();
                   if (photoUrl && !photoBroken) {
@@ -1066,7 +1066,7 @@ const ClientProfile = () => {
                     onError={() => setPhotoBroken(true)}
                   />
                 ) : (
-                  <div className="w-full h-full rounded-2xl bg-[#0B0E14] flex items-center justify-center avatar-initials-fallback">
+                  <div className="w-full h-full rounded-2xl bg-[#111111] flex items-center justify-center avatar-initials-fallback">
                     <span className="text-3xl font-black text-[#CCFF00] uppercase font-display tracking-wider">
                       {getInitials(client.name)}
                     </span>
@@ -1074,7 +1074,7 @@ const ClientProfile = () => {
                 )}
 
                 {/* Camera Overlay on Hover */}
-                <div className="absolute inset-0 bg-[#0B0E14]/75 backdrop-blur-[2px] flex flex-col items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity p-2 text-center">
+                <div className="absolute inset-0 bg-[#111111]/75 backdrop-blur-[2px] flex flex-col items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity p-2 text-center">
                   {photoUploading ? (
                     <div className="w-6 h-6 border-2 border-[#CCFF00] border-t-transparent rounded-full animate-spin"></div>
                   ) : (
@@ -1231,7 +1231,7 @@ const ClientProfile = () => {
               </div>
 
               {/* Freeze/Unfreeze */}
-              <div className="flex flex-col gap-3 mt-4 border-t border-[#222B3D] pt-4">
+              <div className="flex flex-col gap-3 mt-4 border-t border-[#2a2c2c] pt-4">
                 {activeSub.status === 'frozen' && activeSub.freeze_reason && (
                   <div className="p-3 rounded-xl bg-sky-500/10 border border-sky-500/30">
                     <p className="text-[10px] font-bold uppercase tracking-widest text-sky-400 mb-1">Freeze Reason</p>
@@ -1269,7 +1269,7 @@ const ClientProfile = () => {
 
           {/* Tabs */}
           <div>
-            <div className="flex space-x-1 bg-brand-panel p-1 rounded border border-[#222B3D] w-fit mb-4">
+            <div className="flex space-x-1 bg-brand-panel p-1 rounded border border-[#2a2c2c] w-fit mb-4">
               {[
                 { id: 'subscriptions', label: 'Subscriptions' },
                 { id: 'payments', label: 'Payment History' },
@@ -1279,7 +1279,7 @@ const ClientProfile = () => {
                   key={tab.id}
                   onClick={() => setActiveTab(tab.id)}
                   className={`px-4 py-2.5 rounded-xl text-sm font-semibold transition-colors ${
-                    activeTab === tab.id ? 'bg-[#181E2A] text-white shadow' : 'text-slate-400 hover:text-slate-200'
+                    activeTab === tab.id ? 'bg-[#202222] text-white shadow' : 'text-slate-400 hover:text-slate-200'
                   }`}
                 >{tab.label}</button>
               ))}
@@ -1290,7 +1290,7 @@ const ClientProfile = () => {
               <div className="card overflow-hidden">
                 <table className="w-full text-left text-sm border-collapse">
                   <thead>
-                    <tr className="bg-[#121721]/60 text-slate-400 text-xs uppercase tracking-wider">
+                    <tr className="bg-[#202222]/60 text-slate-400 text-xs uppercase tracking-wider">
                       <th className="px-5 py-3 font-medium">Package</th>
                       <th className="px-5 py-3 font-medium">Start</th>
                       <th className="px-5 py-3 font-medium">End</th>
@@ -1305,7 +1305,7 @@ const ClientProfile = () => {
                   </thead>
                   <tbody className="divide-y divide-slate-800">
                     {client.subscriptionHistory?.length > 0 ? client.subscriptionHistory.map(sub => (
-                      <tr key={sub.id} className="hover:bg-[#121721]/20 transition-colors">
+                      <tr key={sub.id} className="hover:bg-[#202222]/20 transition-colors">
                         <td className="px-5 py-3.5 font-medium text-white">{sub.package_title || '—'}</td>
                         <td className="px-5 py-3.5 text-slate-300 font-mono">{formatDateDDMMYYYY(sub.start_date)}</td>
                         <td className="px-5 py-3.5 text-slate-300 font-mono">{formatDateDDMMYYYY(sub.end_date)}</td>
@@ -1331,7 +1331,7 @@ const ClientProfile = () => {
                               <Pencil className="w-4 h-4" />
                             </button>
 
-                            {/* Delete Button: Visible ONLY to Owner / Admin */}
+                            {/* Delete Button: Visible ONLY to Owner */}
                             {canDeleteSub && (
                               <button
                                 type="button"
@@ -1358,7 +1358,7 @@ const ClientProfile = () => {
               <div className="card overflow-hidden">
                 <table className="w-full text-left text-sm border-collapse">
                   <thead>
-                    <tr className="bg-[#121721]/60 text-slate-400 text-xs uppercase tracking-wider">
+                    <tr className="bg-[#202222]/60 text-slate-400 text-xs uppercase tracking-wider">
                       <th className="px-5 py-3 font-medium">#</th>
                       <th className="px-5 py-3 font-medium">Package</th>
                       <th className="px-5 py-3 font-medium">Amount</th>
@@ -1369,18 +1369,18 @@ const ClientProfile = () => {
                   </thead>
                   <tbody className="divide-y divide-slate-800">
                     {client.payments?.length > 0 ? client.payments.map(pay => (
-                      <tr key={pay.id} className="hover:bg-[#121721]/20 transition-colors">
+                      <tr key={pay.id} className="hover:bg-[#202222]/20 transition-colors">
                         <td className="px-5 py-3.5 text-slate-500 font-mono text-xs">{pay.id}</td>
                         <td className="px-5 py-3.5 text-white">{pay.package_title || pay.note || '—'}</td>
                         <td className="px-5 py-3.5 text-[#CCFF00] font-semibold">{pay.amount} EGP</td>
                         <td className="px-5 py-3.5">
-                          <span className="px-2 py-0.5 rounded-xl text-xs bg-[#181E2A] text-slate-300 capitalize">{pay.type}</span>
+                          <span className="px-2 py-0.5 rounded-xl text-xs bg-[#202222] text-slate-300 capitalize">{pay.type}</span>
                         </td>
                         <td className="px-5 py-3.5 text-slate-300 font-mono text-xs">{formatDateDDMMYYYY(pay.paid_at) || '—'}</td>
                         <td className="px-5 py-3.5 text-right">
                           <button
                             onClick={() => handleReprintPayment(pay)}
-                            className="flex items-center gap-1.5 ml-auto px-4 py-2 text-xs text-slate-300 hover:text-white bg-[#121721] hover:bg-[#181E2A] border border-[#222B3D] rounded-xl transition-colors"
+                            className="flex items-center gap-1.5 ml-auto px-4 py-2 text-xs text-slate-300 hover:text-white bg-[#161717] hover:bg-[#202222] border border-[#2a2c2c] rounded-xl transition-colors"
                             title="Reprint Receipt"
                           >
                             <Printer className="w-3.5 h-3.5" /> Reprint
@@ -1409,7 +1409,7 @@ const ClientProfile = () => {
                 <div className="card overflow-hidden">
                   <table className="w-full text-left text-sm border-collapse">
                     <thead>
-                      <tr className="bg-[#121721]/60 text-slate-400 text-xs uppercase tracking-wider">
+                      <tr className="bg-[#202222]/60 text-slate-400 text-xs uppercase tracking-wider">
                         <th className="px-5 py-3 font-medium">Date</th>
                         <th className="px-5 py-3 font-medium">Weight</th>
                         <th className="px-5 py-3 font-medium">Change</th>
@@ -1422,7 +1422,7 @@ const ClientProfile = () => {
                         const prev = client.bodyProgress[idx + 1];
                         const diff = prev ? (log.weight_kg - prev.weight_kg).toFixed(1) : null;
                         return (
-                          <tr key={log.id} className="hover:bg-[#121721]/20 transition-colors">
+                          <tr key={log.id} className="hover:bg-[#202222]/20 transition-colors">
                             <td className="px-5 py-3.5 text-slate-300 font-mono text-xs">{formatDateDDMMYYYY(log.logged_at)}</td>
                             <td className="px-5 py-3.5 font-bold text-white">{log.weight_kg} kg</td>
                             <td className="px-5 py-3.5">
@@ -1512,11 +1512,11 @@ const ClientProfile = () => {
 
       {/* Freeze Modal */}
       {showFreezeModal && (
-        <div className="fixed inset-0 bg-[#0B0E14]/80 backdrop-blur-sm flex items-center justify-center p-4 z-50">
-          <div className="bg-[#121721] border border-[#222B3D] rounded-2xl shadow-2xl w-full max-w-md flex flex-col">
-            <div className="px-6 py-4 border-b border-[#222B3D] flex justify-between items-center">
+        <div className="fixed inset-0 bg-[#111111]/80 backdrop-blur-sm flex items-center justify-center p-4 z-50">
+          <div className="bg-[#1d1f1f] border border-[#2a2c2c] rounded-2xl shadow-2xl w-full max-w-md flex flex-col">
+            <div className="px-6 py-4 border-b border-[#2a2c2c] flex justify-between items-center">
               <h3 className="text-lg font-black font-display uppercase tracking-wider text-white flex items-center gap-2"><Snowflake className="w-5 h-5 text-[#CCFF00]" />Freeze Membership</h3>
-              <button onClick={() => setShowFreezeModal(false)} className="p-1.5 text-slate-400 hover:text-white hover:bg-[#181E2A] rounded-xl transition-colors"><X className="w-5 h-5" /></button>
+              <button onClick={() => setShowFreezeModal(false)} className="p-1.5 text-slate-400 hover:text-white hover:bg-[#202222] rounded-xl transition-colors"><X className="w-5 h-5" /></button>
             </div>
             <div className="p-6 space-y-4">
               {freezeError && <div className="bg-red-500/10 border border-red-500/30 text-red-400 p-3 rounded-xl text-sm">{freezeError}</div>}
@@ -1530,7 +1530,7 @@ const ClientProfile = () => {
                     className={`px-3 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider border transition-colors ${
                       freezeMode === 'timed'
                         ? 'bg-[#CCFF00]/15 border-[#CCFF00] text-[#CCFF00]'
-                        : 'bg-[#0B0E14] border-[#222B3D] text-slate-400'
+                        : 'bg-[#242626] border-[#2a2c2c] text-slate-400'
                     }`}
                   >
                     Timed (Days)
@@ -1541,7 +1541,7 @@ const ClientProfile = () => {
                     className={`px-3 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider border transition-colors ${
                       freezeMode === 'indefinite'
                         ? 'bg-[#CCFF00]/15 border-[#CCFF00] text-[#CCFF00]'
-                        : 'bg-[#0B0E14] border-[#222B3D] text-slate-400'
+                        : 'bg-[#242626] border-[#2a2c2c] text-slate-400'
                     }`}
                   >
                     Indefinite
@@ -1562,7 +1562,7 @@ const ClientProfile = () => {
                     min="1"
                     value={freezeDays}
                     onChange={e => setFreezeDays(e.target.value)}
-                    className="w-full px-4 py-2.5 bg-[#0B0E14] border border-[#222B3D] rounded-xl text-white outline-none focus:border-[#CCFF00] transition-colors"
+                    className="w-full px-4 py-2.5 bg-[#242626] border border-[#2a2c2c] rounded-xl text-white outline-none focus:border-[#CCFF00] transition-colors"
                     placeholder="7"
                   />
                 </div>
@@ -1571,11 +1571,11 @@ const ClientProfile = () => {
               <div className="space-y-1.5">
                 <label className="text-slate-300 text-[10px] font-bold uppercase tracking-widest">Reason</label>
                 <textarea rows={2} value={freezeReason} onChange={e => setFreezeReason(e.target.value)} placeholder="Medical, Travel, etc."
-                  className="w-full px-4 py-2.5 bg-[#0B0E14] border border-[#222B3D] rounded-xl text-white outline-none focus:border-[#CCFF00] transition-colors resize-none" />
+                  className="w-full px-4 py-2.5 bg-[#242626] border border-[#2a2c2c] rounded-xl text-white outline-none focus:border-[#CCFF00] transition-colors resize-none" />
               </div>
             </div>
-            <div className="px-6 py-4 border-t border-[#222B3D] bg-[#0B0E14] flex justify-end gap-3">
-              <button onClick={() => setShowFreezeModal(false)} className="px-4 py-2.5 bg-[#181E2A] hover:bg-slate-600 text-white rounded-xl text-[10px] font-bold uppercase tracking-widest transition-colors">Cancel</button>
+            <div className="px-6 py-4 border-t border-[#2a2c2c] bg-[#161717] flex justify-end gap-3">
+              <button onClick={() => setShowFreezeModal(false)} className="px-4 py-2.5 bg-[#202222] hover:bg-slate-600 text-white rounded-xl text-[10px] font-bold uppercase tracking-widest transition-colors">Cancel</button>
               <button onClick={handleFreeze} disabled={freezing} className="flex items-center gap-2 px-5 py-2 bg-[#CCFF00] hover:bg-[#b5e600] disabled:opacity-60 text-black font-bold rounded-xl text-sm transition-colors">
                 <Snowflake className="w-4 h-4" />{freezing ? 'Freezing…' : 'Freeze Membership'}
               </button>
@@ -1591,11 +1591,11 @@ const ClientProfile = () => {
           onClick={() => setShowImageModal(false)}
         >
           <div
-            className="relative max-w-4xl max-h-[90vh] bg-[#121721] border border-[#222B3D] rounded-2xl shadow-2xl overflow-hidden flex flex-col w-full"
+            className="relative max-w-4xl max-h-[90vh] bg-[#1d1f1f] border border-[#2a2c2c] rounded-2xl shadow-2xl overflow-hidden flex flex-col w-full"
             onClick={e => e.stopPropagation()}
           >
             {/* Header */}
-            <div className="px-6 py-4 border-b border-[#222B3D] flex justify-between items-center bg-[#0B0E14]/80">
+            <div className="px-6 py-4 border-b border-[#2a2c2c] flex justify-between items-center bg-[#111111]/80">
               <h3 className="text-sm font-bold text-white uppercase tracking-wider flex items-center gap-2 font-display">
                 <User className="w-4 h-4 text-[#CCFF00]" />
                 {client.name} — Profile Photo
@@ -1603,7 +1603,7 @@ const ClientProfile = () => {
               <button
                 type="button"
                 onClick={() => setShowImageModal(false)}
-                className="p-1.5 text-slate-400 hover:text-white hover:bg-[#181E2A] rounded-xl transition-colors"
+                className="p-1.5 text-slate-400 hover:text-white hover:bg-[#202222] rounded-xl transition-colors"
                 title="Close"
               >
                 <X className="w-5 h-5" />
@@ -1611,16 +1611,16 @@ const ClientProfile = () => {
             </div>
 
             {/* Photo Container */}
-            <div className="p-6 flex items-center justify-center bg-[#0B0E14] overflow-auto max-h-[70vh]">
+            <div className="p-6 flex items-center justify-center bg-[#111111] overflow-auto max-h-[70vh]">
               <img
                 src={photoUrl}
                 alt={client.name}
-                className="max-w-full max-h-[65vh] rounded-2xl border border-[#222B3D] object-contain shadow-2xl"
+                className="max-w-full max-h-[65vh] rounded-2xl border border-[#2a2c2c] object-contain shadow-2xl"
               />
             </div>
 
             {/* Action Bar */}
-            <div className="px-6 py-4 border-t border-[#222B3D] bg-[#0B0E14]/80 flex justify-between items-center">
+            <div className="px-6 py-4 border-t border-[#2a2c2c] bg-[#111111]/80 flex justify-between items-center">
               <button
                 type="button"
                 onClick={handleDeletePhoto}
@@ -1634,7 +1634,7 @@ const ClientProfile = () => {
                 <button
                   type="button"
                   onClick={triggerFileInput}
-                  className="flex items-center gap-2 px-4 py-2 bg-[#181E2A] hover:bg-[#222B3D] text-[#CCFF00] hover:text-[#b8e600] rounded-xl transition-colors font-bold text-xs uppercase tracking-wider border border-[#222B3D]"
+                  className="flex items-center gap-2 px-4 py-2 bg-[#202222] hover:bg-[#2a2c2c] text-[#CCFF00] hover:text-[#b8e600] rounded-xl transition-colors font-bold text-xs uppercase tracking-wider border border-[#2a2c2c]"
                 >
                   <Camera className="w-4 h-4" />
                   <span>Change Photo</span>
@@ -1642,7 +1642,7 @@ const ClientProfile = () => {
                 <button
                   type="button"
                   onClick={() => setShowImageModal(false)}
-                  className="px-4 py-2 bg-[#181E2A] hover:bg-slate-700 text-white rounded-xl transition-colors font-bold text-xs uppercase tracking-wider border border-[#222B3D]"
+                  className="px-4 py-2 bg-[#202222] hover:bg-slate-700 text-white rounded-xl transition-colors font-bold text-xs uppercase tracking-wider border border-[#2a2c2c]"
                 >
                   Close
                 </button>
@@ -1720,7 +1720,7 @@ const ClientProfile = () => {
         />
       )}
 
-      {/* Delete Subscription Confirmation Modal (RBAC: Owner/Admin only) */}
+      {/* Delete Subscription Confirmation Modal (RBAC: Owner only) */}
       {selectedSubToVoid && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 backdrop-blur-sm p-4">
           <div className="w-full max-w-md bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-2xl space-y-4">

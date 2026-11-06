@@ -51,13 +51,17 @@ ipcMain.handle('auth:login', async (event, { username, password }) => {
       return { error: 'Invalid username or password.' };
     }
 
+    const rawRole = (user.role || '').toLowerCase();
+    const isPrimaryOwner = Number(user.id) === 1;
+    const normalizedRole = (isPrimaryOwner && (rawRole === 'owner' || rawRole === 'admin')) ? 'owner' : 'reception';
+
     return {
       success: true,
       user: {
         id: user.id,
         fullName: user.full_name,
         username: user.username,
-        role: user.role
+        role: normalizedRole
       }
     };
   } catch (err) {
@@ -135,13 +139,17 @@ ipcMain.handle('auth:resetPassword', async (event, { username, newPassword, pin 
     const passwordHash = bcrypt.hashSync(newPassword, SALT_ROUNDS);
     db.prepare('UPDATE users SET password = ? WHERE username = ?').run(passwordHash, username);
 
+    const rawRole = (user.role || '').toLowerCase();
+    const isPrimaryOwner = Number(user.id) === 1;
+    const normalizedRole = (isPrimaryOwner && (rawRole === 'owner' || rawRole === 'admin')) ? 'owner' : 'reception';
+
     return {
       success: true,
       user: {
         id: user.id,
         fullName: user.full_name,
         username: user.username,
-        role: user.role
+        role: normalizedRole
       }
     };
   } catch (err) {
@@ -154,7 +162,10 @@ ipcMain.handle('auth:getUsers', async () => {
   try {
     const users = db.prepare(
       'SELECT id, full_name, username, role, created_at FROM users ORDER BY role DESC, id ASC'
-    ).all();
+    ).all().map(u => ({
+      ...u,
+      role: ((u.role || '').toLowerCase() === 'owner' && Number(u.id) === 1) ? 'owner' : 'reception'
+    }));
     return { success: true, users };
   } catch (err) {
     return { error: err.message };
@@ -174,7 +185,7 @@ ipcMain.handle('auth:createAdmin', async (event, { fullName, username, password,
 
     const passwordHash = bcrypt.hashSync(password, SALT_ROUNDS);
     const info = db.prepare(
-      "INSERT INTO users (full_name, username, password, role) VALUES (?, ?, ?, 'admin')"
+      "INSERT INTO users (full_name, username, password, role) VALUES (?, ?, ?, 'reception')"
     ).run(fullName, username, passwordHash);
 
     return { success: true, id: info.lastInsertRowid };
@@ -188,9 +199,11 @@ ipcMain.handle('auth:deleteUser', async (event, { id, requestingRole }) => {
     if (requestingRole !== 'owner') {
       return { error: 'Unauthorized.' };
     }
-    const user = db.prepare('SELECT role FROM users WHERE id = ?').get(id);
+    const user = db.prepare('SELECT id, role FROM users WHERE id = ?').get(id);
     if (!user) return { error: 'User not found.' };
-    if (user.role === 'owner') return { error: 'Cannot delete the owner account.' };
+    if (Number(id) === 1 || (user.role === 'owner' && Number(user.id) === 1)) {
+      return { error: 'Cannot delete the owner account.' };
+    }
     db.prepare('DELETE FROM users WHERE id = ?').run(id);
     return { success: true };
   } catch (err) {

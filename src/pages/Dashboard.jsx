@@ -30,7 +30,7 @@ function writeDashboardViewState(state) {
 
 const Dashboard = () => {
   const { user } = useContext(AuthContext);
-  const isOwner = user?.role === 'owner';
+  const isOwner = user?.role?.toLowerCase() === 'owner';
   const navigate = useNavigate();
 
   const [metrics, setMetrics] = useState({
@@ -67,22 +67,36 @@ const Dashboard = () => {
       window.electronAPI.reports.getDashboardMetrics(),
       window.electronAPI.alerts.getCounts(),
       window.electronAPI.alerts.getExpiringSoon(),
-      window.electronAPI.payments.getAll(),
+      isOwner ? window.electronAPI.payments.getAll() : Promise.resolve({ success: true, payments: [] }),
       window.electronAPI.packages.getAll(),
       window.electronAPI.clients?.getAll?.() || { success: false },
       window.electronAPI.clients?.getTodayBirthdays ? window.electronAPI.clients.getTodayBirthdays() : { success: false }
     ]);
 
-    if (metricsRes?.success) setMetrics(metricsRes.metrics);
+    if (metricsRes?.success) {
+      if (isOwner) {
+        setMetrics(metricsRes.metrics);
+      } else {
+        setMetrics({
+          ...metricsRes.metrics,
+          todayRevenue: 0,
+          monthRevenue: 0
+        });
+      }
+    }
     if (countsRes?.success) setCounts(countsRes);
     if (expiringRes?.success) setExpiringList(expiringRes.subscriptions);
-    if (payRes?.success) setRecentPayments(payRes.payments.slice(0, 6));
+    if (isOwner && payRes?.success) {
+      setRecentPayments(payRes.payments.slice(0, 6));
+    } else {
+      setRecentPayments([]);
+    }
     if (pkgRes?.success) setPackages(pkgRes.packages.filter(p => p.is_active === 1));
 
     const allClients = Array.isArray(clientsRes) ? clientsRes : (clientsRes?.clients || []);
     const withDebts = allClients.filter(c => Number(c.remaining_debt || 0) > 0);
     setDebtsCount(withDebts.length);
-    setDebtsTotal(withDebts.reduce((sum, c) => sum + Number(c.remaining_debt || 0), 0));
+    setDebtsTotal(isOwner ? withDebts.reduce((sum, c) => sum + Number(c.remaining_debt || 0), 0) : 0);
 
     if (bdayRes?.success && Array.isArray(bdayRes.birthdays)) {
       setTodayBirthdays(bdayRes.birthdays);
@@ -92,7 +106,7 @@ const Dashboard = () => {
     }
 
     setLoading(false);
-  }, []);
+  }, [isOwner]);
 
   const scrollRestoredRef = useRef(false);
 
@@ -337,12 +351,12 @@ const Dashboard = () => {
     return status === 'ACTIVE' && daysRemaining <= 1;
   });
 
-  const visibleCardsCount = 1
+  const visibleCardsCount = (isOwner ? 1 : 0)
     + (metrics.frozenMembers > 0 ? 1 : 0)
     + (debtsCount > 0 ? 1 : 0)
     + (todayBirthdays.length > 0 ? 1 : 0);
 
-  const gridColsClass = visibleCardsCount === 1
+  const gridColsClass = visibleCardsCount <= 1
     ? 'grid-cols-1 max-w-md'
     : visibleCardsCount === 2
     ? 'grid-cols-1 sm:grid-cols-2'
@@ -360,7 +374,7 @@ const Dashboard = () => {
         {isOwner && (
           <div
             onClick={() => navigate('/reports')}
-            className="flex items-center gap-3 px-4 py-2 bg-[#121721] border border-[#222B3D] hover:border-[#CCFF00]/40 rounded-xl cursor-pointer transition-colors"
+            className="flex items-center gap-3 px-4 py-2 bg-[#161717] border border-[#2a2c2c] hover:border-[#CCFF00]/40 cursor-pointer rounded-xl transition-colors"
             title="View Financial Reports"
           >
             <div>
@@ -374,79 +388,83 @@ const Dashboard = () => {
         )}
       </div>
 
-      <div className={`grid ${gridColsClass} gap-6`}>
-        {/* Active Members Card — ALWAYS Visible */}
-        <div
-          onClick={() => navigate('/clients', { state: { initialTab: 'ACTIVE' } })}
-          className="card p-6 bg-[#121721] border-t-4 border-[#CCFF00] flex items-center justify-between cursor-pointer hover:border-[#CCFF00] hover:scale-[1.01] transition-all shadow-sm"
-        >
-          <div>
-            <p className="text-sm font-bold uppercase tracking-widest text-slate-400">Active</p>
-            <h3 className="text-4xl font-black font-display text-white mt-2">{metrics.activeMembers || 0}</h3>
-            <p className="text-xs text-[#CCFF00] mt-1 font-bold tracking-widest uppercase">Currently Subscribed</p>
-          </div>
-          <div className="p-3 bg-[#CCFF00]/10 rounded-xl border border-[#CCFF00]/20">
-            <Users className="w-6 h-6 text-[#CCFF00]" />
-          </div>
+      {visibleCardsCount > 0 && (
+        <div className={`grid ${gridColsClass} gap-6`}>
+          {/* Active Members Card — Visible ONLY to Owner */}
+          {isOwner && (
+            <div
+              onClick={() => navigate('/clients', { state: { initialTab: 'ACTIVE' } })}
+              className="card p-6 bg-[#161717] border-t-4 border-[#CCFF00] flex items-center justify-between cursor-pointer hover:border-[#CCFF00] hover:scale-[1.01] transition-all shadow-sm"
+            >
+              <div>
+                <p className="text-sm font-bold uppercase tracking-widest text-slate-400">Active</p>
+                <h3 className="text-4xl font-black font-display text-white mt-2">{metrics.activeMembers || 0}</h3>
+                <p className="text-xs text-[#CCFF00] mt-1 font-bold tracking-widest uppercase">Currently Subscribed</p>
+              </div>
+              <div className="p-3 bg-[#CCFF00]/10 rounded-xl border border-[#CCFF00]/20">
+                <Users className="w-6 h-6 text-[#CCFF00]" />
+              </div>
+            </div>
+          )}
+
+          {/* Frozen Members Card — ONLY Visible if frozenCount > 0 */}
+          {metrics.frozenMembers > 0 && (
+            <div
+              onClick={() => navigate('/clients', { state: { initialTab: 'FROZEN' } })}
+              className="card p-6 bg-[#161717] border-t-4 border-[#06B6D4] flex items-center justify-between cursor-pointer hover:border-[#06B6D4] hover:scale-[1.01] transition-all shadow-sm"
+            >
+              <div>
+                <p className="text-sm font-bold uppercase tracking-widest text-slate-400">Frozen</p>
+                <h3 className="text-4xl font-black font-display text-[#06B6D4] mt-2">{metrics.frozenMembers}</h3>
+                <p className="text-xs text-[#06B6D4]/80 mt-1 font-bold tracking-widest uppercase">Membership Paused</p>
+              </div>
+              <div className="p-3 bg-[#06B6D4]/10 rounded-xl border border-[#06B6D4]/20">
+                <Snowflake className="w-6 h-6 text-[#06B6D4]" />
+              </div>
+            </div>
+          )}
+
+          {/* Outstanding Balances (Debts) Card — ONLY Visible if debtsCount > 0 */}
+          {debtsCount > 0 && (
+            <div
+              onClick={() => navigate('/clients', { state: { initialTab: 'DEBT' } })}
+              className="card p-6 bg-[#161717] border-t-4 border-amber-500 flex items-center justify-between cursor-pointer hover:border-amber-400 hover:scale-[1.01] transition-all shadow-sm"
+            >
+              <div>
+                <p className="text-sm font-bold uppercase tracking-widest text-slate-400">Outstanding Balances</p>
+                <h3 className="text-4xl font-black font-display text-amber-400 mt-2">{debtsCount}</h3>
+                <p className="text-xs text-amber-400/80 mt-1 font-bold tracking-widest uppercase">
+                  {isOwner && debtsTotal > 0 ? `${debtsTotal.toLocaleString()} EGP Total` : 'Unpaid Balances'}
+                </p>
+              </div>
+              <div className="p-3 bg-amber-500/10 rounded-xl border border-amber-500/20">
+                <DollarSign className="w-6 h-6 text-amber-400" />
+              </div>
+            </div>
+          )}
+
+          {/* Today's Birthdays Card — ONLY Visible if todayBirthdays > 0 */}
+          {todayBirthdays.length > 0 && (
+            <div
+              onClick={() => navigate('/clients', { state: { initialTab: 'BIRTHDAYS' } })}
+              className="card p-6 bg-[#161717] border-t-4 border-yellow-400 flex items-center justify-between cursor-pointer hover:border-yellow-300 hover:scale-[1.01] transition-all shadow-sm"
+            >
+              <div>
+                <p className="text-sm font-bold uppercase tracking-widest text-slate-400">Today's Birthdays</p>
+                <h3 className="text-4xl font-black font-display text-yellow-400 mt-2">{todayBirthdays.length}</h3>
+                <p className="text-xs text-yellow-400/80 mt-1 font-bold tracking-widest uppercase">Celebrations Today 🎂</p>
+              </div>
+              <div className="p-3 bg-yellow-400/10 rounded-xl border border-yellow-400/20">
+                <Cake className="w-6 h-6 text-yellow-400" />
+              </div>
+            </div>
+          )}
         </div>
+      )}
 
-        {/* Frozen Members Card — ONLY Visible if frozenCount > 0 */}
-        {metrics.frozenMembers > 0 && (
-          <div
-            onClick={() => navigate('/clients', { state: { initialTab: 'FROZEN' } })}
-            className="card p-6 bg-[#121721] border-t-4 border-[#06B6D4] flex items-center justify-between cursor-pointer hover:border-[#06B6D4] hover:scale-[1.01] transition-all shadow-sm"
-          >
-            <div>
-              <p className="text-sm font-bold uppercase tracking-widest text-slate-400">Frozen</p>
-              <h3 className="text-4xl font-black font-display text-[#06B6D4] mt-2">{metrics.frozenMembers}</h3>
-              <p className="text-xs text-[#06B6D4]/80 mt-1 font-bold tracking-widest uppercase">Membership Paused</p>
-            </div>
-            <div className="p-3 bg-[#06B6D4]/10 rounded-xl border border-[#06B6D4]/20">
-              <Snowflake className="w-6 h-6 text-[#06B6D4]" />
-            </div>
-          </div>
-        )}
-
-        {/* Outstanding Balances (Debts) Card — ONLY Visible if debtsCount > 0 */}
-        {debtsCount > 0 && (
-          <div
-            onClick={() => navigate('/clients', { state: { initialTab: 'DEBT' } })}
-            className="card p-6 bg-[#121721] border-t-4 border-amber-500 flex items-center justify-between cursor-pointer hover:border-amber-400 hover:scale-[1.01] transition-all shadow-sm"
-          >
-            <div>
-              <p className="text-sm font-bold uppercase tracking-widest text-slate-400">Outstanding Balances</p>
-              <h3 className="text-4xl font-black font-display text-amber-400 mt-2">{debtsCount}</h3>
-              <p className="text-xs text-amber-400/80 mt-1 font-bold tracking-widest uppercase">
-                {debtsTotal > 0 ? `${debtsTotal.toLocaleString()} EGP Total` : 'Unpaid Balances'}
-              </p>
-            </div>
-            <div className="p-3 bg-amber-500/10 rounded-xl border border-amber-500/20">
-              <DollarSign className="w-6 h-6 text-amber-400" />
-            </div>
-          </div>
-        )}
-
-        {/* Today's Birthdays Card — ONLY Visible if todayBirthdays > 0 */}
-        {todayBirthdays.length > 0 && (
-          <div
-            onClick={() => navigate('/clients', { state: { initialTab: 'BIRTHDAYS' } })}
-            className="card p-6 bg-[#121721] border-t-4 border-yellow-400 flex items-center justify-between cursor-pointer hover:border-yellow-300 hover:scale-[1.01] transition-all shadow-sm"
-          >
-            <div>
-              <p className="text-sm font-bold uppercase tracking-widest text-slate-400">Today's Birthdays</p>
-              <h3 className="text-4xl font-black font-display text-yellow-400 mt-2">{todayBirthdays.length}</h3>
-              <p className="text-xs text-yellow-400/80 mt-1 font-bold tracking-widest uppercase">Celebrations Today 🎂</p>
-            </div>
-            <div className="p-3 bg-yellow-400/10 rounded-xl border border-yellow-400/20">
-              <Cake className="w-6 h-6 text-yellow-400" />
-            </div>
-          </div>
-        )}
-      </div>
-
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <div id="alerts-widget" className="lg:col-span-2 card overflow-hidden flex flex-col">
-          <div className="border-b border-[#222B3D] bg-[#121721] px-6 py-4 flex items-center justify-between">
+      <div className={`grid grid-cols-1 ${isOwner ? 'lg:grid-cols-3' : ''} gap-6`}>
+        <div id="alerts-widget" className={`${isOwner ? 'lg:col-span-2' : 'col-span-full w-full'} card overflow-hidden flex flex-col`}>
+          <div className="border-b border-[#2a2c2c] bg-[#161717] px-6 py-4 flex items-center justify-between">
             <div className="flex items-center gap-2 text-orange-500 font-bold tracking-wide text-sm">
               <Clock className="w-4 h-4 text-orange-500" />
               <span>EXPIRING SOON</span>
@@ -462,14 +480,14 @@ const Dashboard = () => {
             <div className="overflow-x-auto">
               <table className="w-full text-left border-collapse">
                 <thead>
-                  <tr className="bg-[#181E2A] text-slate-400 text-xs uppercase tracking-widest font-black border-b border-[#222B3D]">
+                  <tr className="bg-[#202222] text-slate-400 text-xs uppercase tracking-widest font-black border-b border-[#2a2c2c]">
                     <th className="px-5 py-4">Member</th>
                     <th className="px-5 py-4">Package</th>
                     <th className="px-5 py-4">Time Left</th>
                     <th className="px-5 py-4 text-right">Actions</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#222B3D] text-sm">
+                <tbody className="divide-y divide-[#2a2c2c] text-sm">
                   {validExpiringClients.map((sub) => {
                     const endDate = sub.end_date || sub.subscription_end || sub.latest_end_date;
                     const daysLeft = calculateDaysRemaining(endDate) ?? (sub.days_remaining !== undefined ? sub.days_remaining : sub.days_left);
@@ -520,58 +538,58 @@ const Dashboard = () => {
           )}
         </div>
 
-        <div className="card overflow-hidden flex flex-col">
-          <div className="border-b border-[#222B3D] bg-[#121721] px-6 py-4 flex items-center justify-between">
-            <h3 className="font-black font-display tracking-wider uppercase text-white text-sm flex items-center">
-              <CreditCard className="w-4 h-4 mr-2 text-[#CCFF00]" /> Recent Activity
-            </h3>
-            {isOwner && (
+        {isOwner && (
+          <div className="card overflow-hidden flex flex-col">
+            <div className="border-b border-[#2a2c2c] bg-[#161717] px-6 py-4 flex items-center justify-between">
+              <h3 className="font-black font-display tracking-wider uppercase text-white text-sm flex items-center">
+                <CreditCard className="w-4 h-4 mr-2 text-[#CCFF00]" /> Recent Activity
+              </h3>
               <button
                 onClick={() => navigate('/reports')}
                 className="text-xs font-bold uppercase tracking-wider text-[#CCFF00] hover:underline flex items-center"
               >
                 All <ChevronRight className="w-3.5 h-3.5 ml-0.5" />
               </button>
-            )}
-          </div>
+            </div>
 
-          <div className="p-4 flex-1 overflow-y-auto space-y-3 bg-[#0B0E14]">
-            {recentPayments.map((p) => (
-              <div
-                key={p.id}
-                onClick={() => {
-                  if (p.client_id) {
-                    handleNavigateToClient(p.client_id);
-                  }
-                }}
-                className={`p-4 bg-[#121721] hover:bg-[#181E2A] rounded-xl border border-[#222B3D] flex items-center justify-between text-xs transition-colors ${p.client_id ? 'cursor-pointer hover:border-[#CCFF00]/40' : ''}`}
-              >
-                <div>
-                  <p className="font-bold text-white text-sm uppercase tracking-wide">{p.client_name || 'Walk-in'}</p>
-                  <p className="text-slate-400 mt-1 uppercase font-bold text-[10px] tracking-widest">{p.package_title || p.type}</p>
-                  <p className="text-[#06B6D4] font-mono text-[10px] mt-1">{formatDateDDMMYYYY(p.paid_at)}</p>
+            <div className="p-4 flex-1 overflow-y-auto space-y-3 bg-[#111111]">
+              {recentPayments.map((p) => (
+                <div
+                  key={p.id}
+                  onClick={() => {
+                    if (p.client_id) {
+                      handleNavigateToClient(p.client_id);
+                    }
+                  }}
+                  className={`p-4 bg-[#161717] hover:bg-[#202222] rounded-xl border border-[#2a2c2c] flex items-center justify-between text-xs transition-colors ${p.client_id ? 'cursor-pointer hover:border-[#CCFF00]/40' : ''}`}
+                >
+                  <div>
+                    <p className="font-bold text-white text-sm uppercase tracking-wide">{p.client_name || 'Walk-in'}</p>
+                    <p className="text-slate-400 mt-1 uppercase font-bold text-[10px] tracking-widest">{p.package_title || p.type}</p>
+                    <p className="text-[#06B6D4] font-mono text-[10px] mt-1">{formatDateDDMMYYYY(p.paid_at)}</p>
+                  </div>
+                  <div className="text-right">
+                    <span className="font-black font-display text-[#CCFF00] text-lg">+{p.amount.toFixed(0)}</span>
+                  </div>
                 </div>
-                <div className="text-right">
-                  <span className="font-black font-display text-[#CCFF00] text-lg">+{p.amount.toFixed(0)}</span>
-                </div>
-              </div>
-            ))}
+              ))}
 
-            {recentPayments.length === 0 && (
-              <div className="p-6 text-center text-slate-500 font-bold uppercase tracking-widest text-xs">
-                No recent transactions.
-              </div>
-            )}
+              {recentPayments.length === 0 && (
+                <div className="p-6 text-center text-slate-500 font-bold uppercase tracking-widest text-xs">
+                  No recent transactions.
+                </div>
+              )}
+            </div>
           </div>
-        </div>
+        )}
       </div>
 
       <CheckInModal isOpen={checkInOpen} onClose={() => setCheckInOpen(false)} />
 
       {renewClient && (
-        <div className="fixed inset-0 bg-[#0B0E14]/80 flex items-center justify-center p-4 z-[70]">
-          <div className="bg-[#121721] border border-[#222B3D] rounded-2xl shadow-2xl w-full max-w-md overflow-hidden flex flex-col">
-            <div className="px-6 py-4 border-b border-[#222B3D] bg-[#0B0E14] flex justify-between items-center">
+        <div className="fixed inset-0 bg-[#111111]/80 flex items-center justify-center p-4 z-[70]">
+          <div className="bg-[#1d1f1f] border border-[#2a2c2c] rounded-2xl shadow-2xl w-full max-w-md overflow-hidden flex flex-col">
+            <div className="px-6 py-4 border-b border-[#2a2c2c] bg-[#161717] flex justify-between items-center">
               <h3 className="text-lg font-black font-display tracking-wider uppercase text-white">
                 Renew Membership
               </h3>
@@ -592,7 +610,7 @@ const Dashboard = () => {
                 <select
                   value={subFormData.package_id}
                   onChange={(e) => handlePackageSelect(e.target.value)}
-                  className="w-full px-4 py-2.5 bg-[#0B0E14] border border-[#222B3D] rounded-xl text-white font-medium outline-none focus:border-[#CCFF00] focus:ring-1 focus:ring-[#CCFF00] transition-all"
+                  className="w-full px-4 py-2.5 bg-[#242626] border border-[#2a2c2c] rounded-xl text-white font-medium outline-none focus:border-[#CCFF00] focus:ring-1 focus:ring-[#CCFF00] transition-all"
                 >
                   {packages.map(pkg => (
                     <option key={pkg.id} value={pkg.id}>
@@ -609,7 +627,7 @@ const Dashboard = () => {
               )}
 
               {hasActivePlan && (
-                <div className="space-y-2 p-3 bg-[#0B0E14] border border-[#222B3D] rounded-xl text-xs">
+                <div className="space-y-2 p-3 bg-[#242626] border border-[#2a2c2c] rounded-xl text-xs">
                   <label className="flex items-center gap-2 cursor-pointer text-slate-300">
                     <input
                       type="radio"
@@ -639,7 +657,7 @@ const Dashboard = () => {
                   value={hasActivePlan && stackAfterCurrent ? computedStartDate : subFormData.start_date}
                   onChange={(iso) => setSubFormData(prev => ({ ...prev, start_date: iso }))}
                   disabled={hasActivePlan && stackAfterCurrent}
-                  className={`w-full px-4 py-2.5 bg-[#0B0E14] border border-[#222B3D] rounded-xl text-white font-medium outline-none focus:border-[#CCFF00] focus:ring-1 focus:ring-[#CCFF00] transition-all font-mono ${hasActivePlan && stackAfterCurrent ? 'opacity-80 cursor-not-allowed' : ''}`}
+                  className={`w-full px-4 py-2.5 bg-[#242626] border border-[#2a2c2c] rounded-xl text-white font-medium outline-none focus:border-[#CCFF00] focus:ring-1 focus:ring-[#CCFF00] transition-all font-mono ${hasActivePlan && stackAfterCurrent ? 'opacity-80 cursor-not-allowed' : ''}`}
                 />
               </div>
 
@@ -650,7 +668,7 @@ const Dashboard = () => {
                     type="number"
                     value={subFormData.price}
                     onChange={(e) => setSubFormData(prev => ({ ...prev, price: e.target.value }))}
-                    className="w-full px-4 py-2.5 bg-[#0B0E14] border border-[#222B3D] rounded-xl text-white font-medium outline-none focus:border-[#CCFF00] focus:ring-1 focus:ring-[#CCFF00] transition-all"
+                    className="w-full px-4 py-2.5 bg-[#242626] border border-[#2a2c2c] rounded-xl text-white font-medium outline-none focus:border-[#CCFF00] focus:ring-1 focus:ring-[#CCFF00] transition-all"
                   />
                 </div>
                 <div className="space-y-1.5">
@@ -659,13 +677,13 @@ const Dashboard = () => {
                     type="number"
                     value={subFormData.paid_amount}
                     onChange={(e) => setSubFormData(prev => ({ ...prev, paid_amount: e.target.value }))}
-                    className="w-full px-4 py-2.5 bg-[#0B0E14] border border-[#222B3D] rounded-xl text-white font-medium outline-none focus:border-[#CCFF00] focus:ring-1 focus:ring-[#CCFF00] transition-all"
+                    className="w-full px-4 py-2.5 bg-[#242626] border border-[#2a2c2c] rounded-xl text-white font-medium outline-none focus:border-[#CCFF00] focus:ring-1 focus:ring-[#CCFF00] transition-all"
                   />
                 </div>
               </div>
 
               {/* Visual Pricing Summary Box */}
-              <div className="p-3 bg-[#0B0E14] border border-[#222B3D] rounded-xl space-y-1.5 text-xs">
+              <div className="p-3 bg-[#242626] border border-[#2a2c2c] rounded-xl space-y-1.5 text-xs">
                 <div className="flex justify-between text-slate-400">
                   <span>Package Price:</span>
                   <span className="font-mono text-white font-bold">{Number(subFormData.price || 0)} EGP</span>
@@ -674,7 +692,7 @@ const Dashboard = () => {
                   <span>Paid Amount:</span>
                   <span className="font-mono text-emerald-400 font-bold">{Number(subFormData.paid_amount !== '' && subFormData.paid_amount !== undefined ? subFormData.paid_amount : subFormData.price || 0)} EGP</span>
                 </div>
-                <div className="flex justify-between text-slate-400 border-t border-[#222B3D] pt-1.5">
+                <div className="flex justify-between text-slate-400 border-t border-[#2a2c2c] pt-1.5">
                   <span>Remaining Debt:</span>
                   <span className={`font-mono ${Math.max(0, Number(subFormData.price || 0) - Number(subFormData.paid_amount !== '' && subFormData.paid_amount !== undefined ? subFormData.paid_amount : subFormData.price || 0)) > 0 ? 'text-amber-400 font-bold' : 'text-slate-500'}`}>
                     {Math.max(0, Number(subFormData.price || 0) - Number(subFormData.paid_amount !== '' && subFormData.paid_amount !== undefined ? subFormData.paid_amount : subFormData.price || 0))} EGP
@@ -689,7 +707,7 @@ const Dashboard = () => {
                   value={subFormData.note}
                   onChange={(e) => setSubFormData(prev => ({ ...prev, note: e.target.value }))}
                   placeholder="CASH, CARD..."
-                  className="w-full px-4 py-2.5 bg-[#0B0E14] border border-[#222B3D] rounded-xl text-white font-medium outline-none focus:border-[#CCFF00] focus:ring-1 focus:ring-[#CCFF00] transition-all uppercase placeholder-slate-600"
+                  className="w-full px-4 py-2.5 bg-[#242626] border border-[#2a2c2c] rounded-xl text-white font-medium outline-none focus:border-[#CCFF00] focus:ring-1 focus:ring-[#CCFF00] transition-all uppercase placeholder-slate-600"
                 />
               </div>
 
@@ -697,7 +715,7 @@ const Dashboard = () => {
                 <button
                   type="button"
                   onClick={() => setRenewClient(null)}
-                  className="px-4 py-2.5 bg-[#181E2A] hover:bg-[#222B3D] border border-[#222B3D] text-white rounded font-bold uppercase tracking-wider text-xs transition-colors"
+                  className="px-4 py-2.5 bg-[#202222] hover:bg-[#2a2c2c] border border-[#2a2c2c] text-white rounded font-bold uppercase tracking-wider text-xs transition-colors"
                 >
                   Cancel
                 </button>

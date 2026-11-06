@@ -48,13 +48,13 @@ export const SettleDebtModal = ({ client, onClose, onSettled }) => {
   };
 
   return (
-    <div className="fixed inset-0 bg-[#0B0E14]/80 backdrop-blur-sm flex items-center justify-center p-4 z-50">
-      <div className="bg-[#121721] border border-[#222B3D] rounded-2xl shadow-2xl w-full max-w-md flex flex-col">
-        <div className="px-6 py-4 border-b border-[#222B3D] flex justify-between items-center">
+    <div className="fixed inset-0 bg-[#111111]/80 backdrop-blur-sm flex items-center justify-center p-4 z-50">
+      <div className="bg-[#1d1f1f] border border-[#2a2c2c] rounded-2xl shadow-2xl w-full max-w-md flex flex-col">
+        <div className="px-6 py-4 border-b border-[#2a2c2c] flex justify-between items-center">
           <h3 className="text-lg font-black font-display uppercase tracking-wider text-white flex items-center gap-2">
             <span>💰</span> Settle Outstanding Balance
           </h3>
-          <button onClick={onClose} className="p-1.5 text-slate-400 hover:text-white hover:bg-[#181E2A] rounded-xl transition-colors">
+          <button onClick={onClose} className="p-1.5 text-slate-400 hover:text-white hover:bg-[#202222] rounded-xl transition-colors">
             <X className="w-5 h-5" />
           </button>
         </div>
@@ -84,7 +84,7 @@ export const SettleDebtModal = ({ client, onClose, onSettled }) => {
               onChange={e => setAmount(e.target.value)}
               max={client.remaining_debt}
               min="1"
-              className="w-full px-4 py-2.5 bg-[#0B0E14] border border-[#222B3D] rounded-xl text-white outline-none focus:border-amber-400 transition-colors font-mono"
+              className="w-full px-4 py-2.5 bg-[#242626] border border-[#2a2c2c] rounded-xl text-white outline-none focus:border-amber-400 transition-colors font-mono"
             />
           </div>
 
@@ -95,12 +95,12 @@ export const SettleDebtModal = ({ client, onClose, onSettled }) => {
               value={notes}
               onChange={e => setNotes(e.target.value)}
               placeholder="e.g. Partial cash settlement"
-              className="w-full px-4 py-2.5 bg-[#0B0E14] border border-[#222B3D] rounded-xl text-white outline-none focus:border-[#CCFF00] transition-colors"
+              className="w-full px-4 py-2.5 bg-[#242626] border border-[#2a2c2c] rounded-xl text-white outline-none focus:border-[#CCFF00] transition-colors"
             />
           </div>
         </div>
-        <div className="px-6 py-4 border-t border-[#222B3D] bg-[#121721]/40 flex justify-end gap-3">
-          <button onClick={onClose} className="px-4 py-2.5 bg-[#181E2A] hover:bg-slate-600 text-white rounded-xl text-[10px] font-bold uppercase tracking-widest transition-colors">
+        <div className="px-6 py-4 border-t border-[#2a2c2c] bg-[#161717]/40 flex justify-end gap-3">
+          <button onClick={onClose} className="px-4 py-2.5 bg-[#202222] hover:bg-slate-600 text-white rounded-xl text-[10px] font-bold uppercase tracking-widest transition-colors">
             Cancel
           </button>
           <button

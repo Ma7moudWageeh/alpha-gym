@@ -12,7 +12,7 @@ const TopNav = () => {
   const [checkInOpen, setCheckInOpen] = useState(false);
   const [notificationOpen, setNotificationOpen] = useState(false);
   const [whatsNewOpen, setWhatsNewOpen] = useState(false);
-  const [selectedVersion, setSelectedVersion] = useState(CHANGELOG_DATA?.[0]?.version || '1.0.16');
+  const [selectedVersion, setSelectedVersion] = useState(CHANGELOG_DATA?.[0]?.version || '1.0.17');
 
   const [updateInfo, setUpdateInfo] = useState(null);
   const [updateProgress, setUpdateProgress] = useState(null);
@@ -43,9 +43,9 @@ const TopNav = () => {
   }, []);
 
   const latestRelease = CHANGELOG_DATA?.[0] || {
-    version: '1.0.16',
-    title: 'التنقل الذكي وحفظ موضع الشاشة للوحة التحكم وتحسينات الأداء',
-    releaseDate: 'أكتوبر 2026'
+    version: '1.0.17',
+    title: 'الثيم الرمادي الداكن العصري، توحيد الصلاحيات وحماية البيانات المالية',
+    releaseDate: 'نوفمبر 2026'
   };
 
   const [clearedNotices, setClearedNotices] = useState(() => {
@@ -143,7 +143,7 @@ const TopNav = () => {
 
   return (
     <>
-      <header className="fixed top-0 right-0 left-64 h-16 bg-[#0B0E14]/80 backdrop-blur-md border-b border-[#222B3D] z-10 flex items-center justify-between px-8">
+      <header className="fixed top-0 right-0 left-64 h-16 bg-[#161717]/90 backdrop-blur-md border-b border-[#2a2c2c] z-10 flex items-center justify-between px-8">
         <div className="flex-1"></div>
 
         <div className="flex items-center space-x-6">
@@ -156,16 +156,16 @@ const TopNav = () => {
             >
               <Bell className="w-5 h-5" />
               {unreadCount > 0 && (
-                <span className="absolute -top-1 -right-1 bg-blue-500 text-white text-[10px] font-bold w-5 h-5 rounded-full flex items-center justify-center border-2 border-[#1E293B] animate-pulse">
+                <span className="absolute -top-1 -right-1 bg-blue-500 text-white text-[10px] font-bold w-5 h-5 rounded-full flex items-center justify-center border-2 border-[#161717] animate-pulse">
                   {unreadCount}
                 </span>
               )}
             </button>
 
             {notificationOpen && (
-              <div className="absolute right-0 mt-2 w-96 bg-[#121721] border border-[#222B3D] rounded-xl shadow-2xl z-50 max-h-[520px] overflow-hidden flex flex-col">
+              <div className="absolute right-0 mt-2 w-96 bg-[#1d1f1f] border border-[#2a2c2c] rounded-xl shadow-2xl z-50 max-h-[520px] overflow-hidden flex flex-col">
                 {/* Header */}
-                <div className="flex items-center justify-between px-4 py-3 border-b border-[#222B3D] bg-[#0B0E14]">
+                <div className="flex items-center justify-between px-4 py-3 border-b border-[#2a2c2c] bg-[#161717]">
                   <div className="flex items-center space-x-2">
                     <Sparkles className="w-4 h-4 text-blue-400" />
                     <h3 className="text-sm font-bold text-white uppercase tracking-wide">System Updates</h3>
@@ -186,7 +186,7 @@ const TopNav = () => {
                 </div>
 
                 {/* Scrollable Content */}
-                <div className="overflow-y-auto max-h-[440px] scrollbar-thin scrollbar-thumb-[#222B3D] scrollbar-track-transparent divide-y divide-[#222B3D]">
+                <div className="overflow-y-auto max-h-[440px] scrollbar-thin scrollbar-thumb-[#2a2c2c] scrollbar-track-transparent divide-y divide-[#2a2c2c]">
                   {activeNotices.length === 0 ? (
                     <div className="px-4 py-8 text-center text-slate-400">
                       <Bell className="w-10 h-10 mx-auto mb-2 opacity-30 text-slate-500" />
@@ -253,7 +253,7 @@ const TopNav = () => {
 
                       {/* Official System Release & Changelog Card */}
                       {isReleaseVisible && (
-                        <div className="p-4 hover:bg-[#181E2A] transition-colors border-l-4 border-[#CCFF00]">
+                        <div className="p-4 hover:bg-[#202222] transition-colors border-l-4 border-[#CCFF00]">
                           <div className="flex items-start space-x-3">
                             <Info className="w-5 h-5 text-[#CCFF00] mt-0.5 flex-shrink-0" />
                             <div className="flex-1 min-w-0">
@@ -274,7 +274,7 @@ const TopNav = () => {
 
                               <button
                                 onClick={() => handleOpenReleaseModal(latestRelease.version)}
-                                className="mt-3 px-3 py-1.5 bg-[#222B3D] hover:bg-slate-700 text-slate-200 hover:text-white rounded-lg text-xs font-bold transition-colors flex items-center gap-1.5 cursor-pointer"
+                                className="mt-3 px-3 py-1.5 bg-[#2a2c2c] hover:bg-[#323535] text-slate-200 hover:text-white rounded-lg text-xs font-bold transition-colors flex items-center gap-1.5 cursor-pointer"
                               >
                                 <ExternalLink className="w-3.5 h-3.5 text-[#CCFF00]" /> View What's New
                               </button>
@@ -289,17 +289,17 @@ const TopNav = () => {
             )}
           </div>
 
-          <div className="h-6 w-px bg-[#181E2A]"></div>
+          <div className="h-6 w-px bg-[#2a2c2c]"></div>
 
           {/* User Profile */}
           <div className="flex items-center">
             <div className="text-right mr-3">
               <p className="text-[10px] font-black uppercase tracking-widest text-white leading-tight">{user?.fullName || 'User'}</p>
-              <p className="text-xs text-slate-400 capitalize">{user?.role === 'admin' ? 'Coach' : user?.role || 'Role'}</p>
+              <p className="text-xs text-slate-400 capitalize">{user?.role?.toLowerCase() === 'owner' ? 'Owner' : 'Reception'}</p>
             </div>
             <button 
               onClick={handleLogout}
-              className="p-2 text-slate-400 hover:text-red-500 hover:bg-[#121721]/50 rounded-xl transition-colors cursor-pointer"
+              className="p-2 text-slate-400 hover:text-red-500 hover:bg-[#202222] rounded-xl transition-colors cursor-pointer"
               title="Logout"
             >
               <LogOut className="w-5 h-5" />

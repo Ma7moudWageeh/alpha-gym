@@ -72,8 +72,8 @@ const SetupWizard = () => {
   };
 
   return (
-    <div className="min-h-screen bg-[#0B0E14] flex items-center justify-center p-4">
-      <div className="max-w-md w-full bg-[#121721] rounded shadow-xl border border-[#222B3D] p-8 space-y-6">
+    <div className="min-h-screen bg-[#111111] flex items-center justify-center p-4">
+      <div className="max-w-md w-full bg-[#161717] rounded shadow-xl border border-[#2a2c2c] p-8 space-y-6">
         <div className="text-center">
           {!imageError ? (
             <img
@@ -109,7 +109,7 @@ const SetupWizard = () => {
                 name="fullName"
                 value={formData.fullName}
                 onChange={handleChange}
-                className="w-full pl-10 pr-4 py-2.5 bg-[#0B0E14] border border-[#222B3D] rounded-xl text-white focus:ring-2 focus:ring-orange-500 focus:border-transparent outline-none transition-all"
+                className="w-full pl-10 pr-4 py-2.5 bg-[#242626] border border-[#2a2c2c] rounded-xl text-white focus:ring-2 focus:ring-orange-500 focus:border-transparent outline-none transition-all"
                 placeholder="John Doe"
               />
             </div>
@@ -126,8 +126,8 @@ const SetupWizard = () => {
                 name="username"
                 value={formData.username}
                 onChange={handleChange}
-                className="w-full pl-10 pr-4 py-2.5 bg-[#0B0E14] border border-[#222B3D] rounded-xl text-white focus:ring-2 focus:ring-orange-500 focus:border-transparent outline-none transition-all"
-                placeholder="coach"
+                className="w-full pl-10 pr-4 py-2.5 bg-[#242626] border border-[#2a2c2c] rounded-xl text-white focus:ring-2 focus:ring-orange-500 focus:border-transparent outline-none transition-all"
+                placeholder="owner"
               />
             </div>
           </div>
@@ -143,7 +143,7 @@ const SetupWizard = () => {
                 name="password"
                 value={formData.password}
                 onChange={handleChange}
-                className="w-full pl-10 pr-4 py-2.5 bg-[#0B0E14] border border-[#222B3D] rounded-xl text-white focus:ring-2 focus:ring-orange-500 focus:border-transparent outline-none transition-all"
+                className="w-full pl-10 pr-4 py-2.5 bg-[#242626] border border-[#2a2c2c] rounded-xl text-white focus:ring-2 focus:ring-orange-500 focus:border-transparent outline-none transition-all"
                 placeholder="••••••••"
               />
             </div>
@@ -160,7 +160,7 @@ const SetupWizard = () => {
                 name="confirmPassword"
                 value={formData.confirmPassword}
                 onChange={handleChange}
-                className="w-full pl-10 pr-4 py-2.5 bg-[#0B0E14] border border-[#222B3D] rounded-xl text-white focus:ring-2 focus:ring-orange-500 focus:border-transparent outline-none transition-all"
+                className="w-full pl-10 pr-4 py-2.5 bg-[#242626] border border-[#2a2c2c] rounded-xl text-white focus:ring-2 focus:ring-orange-500 focus:border-transparent outline-none transition-all"
                 placeholder="••••••••"
               />
             </div>
@@ -178,7 +178,7 @@ const SetupWizard = () => {
                 value={formData.masterPin}
                 onChange={handleChange}
                 maxLength="6"
-                className="w-full pl-10 pr-4 py-2.5 bg-[#0B0E14] border border-[#222B3D] rounded-xl text-white focus:ring-2 focus:ring-orange-500 focus:border-transparent outline-none transition-all tracking-widest"
+                className="w-full pl-10 pr-4 py-2.5 bg-[#242626] border border-[#2a2c2c] rounded-xl text-white focus:ring-2 focus:ring-orange-500 focus:border-transparent outline-none transition-all tracking-widest"
                 placeholder="••••"
               />
             </div>

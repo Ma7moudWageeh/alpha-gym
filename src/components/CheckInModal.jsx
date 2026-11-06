@@ -31,9 +31,9 @@ const CheckInModal = ({ isOpen, onClose }) => {
   };
 
   return (
-    <div className="fixed inset-0 bg-[#0B0E14]/80 backdrop-blur-sm flex items-center justify-center p-4 z-[70]">
-      <div className="bg-brand-surface border border-[#222B3D] rounded-2xl shadow-2xl w-full max-w-lg overflow-hidden">
-        <div className="px-6 py-4 border-b border-[#222B3D] flex justify-between items-center bg-brand-panel">
+    <div className="fixed inset-0 bg-[#111111]/80 backdrop-blur-sm flex items-center justify-center p-4 z-[70]">
+      <div className="bg-brand-surface border border-[#2a2c2c] rounded-2xl shadow-2xl w-full max-w-lg overflow-hidden">
+        <div className="px-6 py-4 border-b border-[#2a2c2c] flex justify-between items-center bg-brand-panel">
           <h3 className="text-xl font-black font-display uppercase tracking-wider text-white flex items-center">
             <User className="w-5 h-5 mr-2 text-brand-accent" /> Quick Check-In
           </h3>
@@ -51,7 +51,7 @@ const CheckInModal = ({ isOpen, onClose }) => {
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="Enter client code, phone or name..."
                 autoFocus
-                className="w-full pl-4 pr-4 py-3 bg-brand-panel border border-[#222B3D] rounded-xl text-white focus:ring-2 focus:ring-brand-accent outline-none text-lg"
+                className="w-full pl-4 pr-4 py-3 bg-brand-panel border border-[#2a2c2c] rounded-xl text-white focus:ring-2 focus:ring-brand-accent outline-none text-lg"
               />
             </div>
             <button
@@ -76,7 +76,7 @@ const CheckInModal = ({ isOpen, onClose }) => {
                       <span>Subscription activated starting today!</span>
                     </div>
                   )}
-                  <div className="text-slate-300 text-sm bg-[#0B0E14]/50 p-3 rounded border border-[#222B3D]">
+                  <div className="text-slate-300 text-sm bg-[#161717]/80 p-3 rounded border border-[#2a2c2c]">
                     <p>Package: <strong className="text-white">{result.subscription.package_title}</strong></p>
                     <p>Expires: <strong className="text-white">{formatDateDDMMYYYY(result.subscription.end_date)}</strong></p>
                   </div>
@@ -89,7 +89,7 @@ const CheckInModal = ({ isOpen, onClose }) => {
                   <h4 className="text-2xl font-black font-display uppercase tracking-wider text-white">{result.client?.name || 'Member'}</h4>
                   <p className="text-brand-danger font-semibold tracking-wider text-lg">ACCESS DENIED • EXPIRED</p>
                   {result.subscription && (
-                    <div className="text-slate-300 text-sm bg-[#0B0E14]/50 p-3 rounded border border-[#222B3D]">
+                    <div className="text-slate-300 text-sm bg-[#161717]/80 p-3 rounded border border-[#2a2c2c]">
                       <p>Last Package: <strong className="text-white">{result.subscription.package_title}</strong></p>
                       <p>Expired on: <strong className="text-white">{formatDateDDMMYYYY(result.subscription.end_date)}</strong></p>
                     </div>
@@ -102,14 +102,14 @@ const CheckInModal = ({ isOpen, onClose }) => {
                   <Snowflake className="w-16 h-16 text-brand-info mx-auto" />
                   <h4 className="text-2xl font-black font-display uppercase tracking-wider text-white">{result.client.name}</h4>
                   <p className="text-brand-info font-semibold tracking-wider text-lg">SUBSCRIPTION FROZEN</p>
-                  <div className="text-slate-300 text-sm bg-[#0B0E14]/50 p-3 rounded border border-[#222B3D]">
+                  <div className="text-slate-300 text-sm bg-[#161717]/80 p-3 rounded border border-[#2a2c2c]">
                     <p>Frozen on: <strong className="text-white">{result.subscription.frozen_on || 'N/A'}</strong></p>
                   </div>
                 </div>
               )}
 
               {result.status === 'NOT_FOUND' && (
-                <div className="bg-[#121721]/80 border border-[#222B3D] rounded p-6 text-center space-y-3">
+                <div className="bg-[#161717]/80 border border-[#2a2c2c] rounded p-6 text-center space-y-3">
                   <HelpCircle className="w-16 h-16 text-slate-500 mx-auto" />
                   <h4 className="text-xl font-black font-display uppercase tracking-wider text-white">Client Not Found</h4>
                   <p className="text-slate-400 text-sm">No client matching "{query}" was found in the database.</p>

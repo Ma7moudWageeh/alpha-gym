@@ -49,7 +49,7 @@ function createWindow() {
     minHeight: 700,
     title: 'Alpha Gym - Management System',
     icon: resolveAppIcon(),
-    backgroundColor: '#0F172A',
+    backgroundColor: '#111111',
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
       contextIsolation: true,

@@ -13,12 +13,13 @@ const navItems = [
 
 const Sidebar = () => {
   const { user } = useContext(AuthContext);
+  const isOwner = user?.role?.toLowerCase() === 'owner';
   const [imageError, setImageError] = React.useState(false);
 
   return (
-    <aside className="fixed left-0 top-0 h-full w-64 bg-[#0B0E14] border-r border-[#222B3D] flex flex-col z-20">
+    <aside className="fixed left-0 top-0 h-full w-64 bg-[#161717] border-r border-[#2a2c2c] flex flex-col z-20">
       {/* Brand Header */}
-      <div className="h-16 flex items-center px-6 border-b border-[#222B3D]">
+      <div className="h-16 flex items-center px-6 border-b border-[#2a2c2c]">
         {!imageError ? (
           <img
             src={logo}
@@ -37,7 +38,7 @@ const Sidebar = () => {
       {/* Navigation */}
       <nav className="flex-1 py-6 space-y-2 overflow-y-auto">
         {navItems.map((item) => {
-          if (item.ownerOnly && user?.role !== 'owner') return null;
+          if (item.ownerOnly && !isOwner) return null;
           const Icon = item.icon;
 
           return (
@@ -48,7 +49,7 @@ const Sidebar = () => {
                 `flex items-center px-6 py-3 font-bold text-sm tracking-wider uppercase transition-colors ${
                   isActive
                     ? 'border-l-4 border-[#CCFF00] bg-[#CCFF00]/10 text-[#CCFF00]'
-                    : 'text-slate-400 border-l-4 border-transparent hover:bg-[#181E2A] hover:text-slate-200'
+                    : 'text-slate-400 border-l-4 border-transparent hover:bg-[#202222] hover:text-slate-200'
                 }`
               }
             >
@@ -60,14 +61,14 @@ const Sidebar = () => {
       </nav>
       
       {/* User Badge CTA */}
-      <div className="p-4 border-t border-[#222B3D]">
+      <div className="p-4 border-t border-[#2a2c2c]">
         <div className="flex items-center justify-between p-3 bg-[#CCFF00] rounded">
           <div className="flex items-center">
             <User className="w-5 h-5 text-black mr-2" />
             <div>
               <div className="text-black font-black uppercase text-xs tracking-wider">{user?.username || 'SYSTEM'}</div>
               <div className="text-black/80 font-bold text-[10px] uppercase tracking-widest">
-                {user?.role === 'admin' ? 'Coach' : user?.role || 'SYSTEM'}
+                {isOwner ? 'Owner' : 'Reception'}
               </div>
             </div>
           </div>

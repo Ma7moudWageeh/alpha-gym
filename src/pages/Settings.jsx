@@ -3,6 +3,8 @@ import { AuthContext } from '../context/AuthContext';
 import { Plus, Edit2, Power, X, Database, Download, Upload, FileSpreadsheet, ShieldAlert, CheckCircle2, AlertTriangle, Users, Shield, Trash2, Eye, EyeOff, MessageSquare, Save, Loader2, Archive, Send, Cloud, ExternalLink, ShieldCheck, Unlink, Folder, FolderOpen, Clock } from 'lucide-react';
 import { formatDateDDMMYYYY } from '../utils/dateFormat';
 import WhatsNewModal from '../components/modals/WhatsNewModal';
+import OwnerPasswordCard from '../components/settings/OwnerPasswordCard';
+import TelegramDisconnectModal from '../components/modals/TelegramDisconnectModal';
 import packageJson from '../../package.json';
 
 function formatDateTime(isoStr) {
@@ -74,7 +76,7 @@ const Settings = () => {
   const [isTestingTelegram, setIsTestingTelegram] = useState(false);
   const [isSendingCode, setIsSendingCode] = useState(false);
   const [isConfirmingCode, setIsConfirmingCode] = useState(false);
-  const [isDisconnecting, setIsDisconnecting] = useState(false);
+  const [isDisconnectModalOpen, setIsDisconnectModalOpen] = useState(false);
   const [otpSent, setOtpSent] = useState(false);
   const [otpCode, setOtpCode] = useState('');
   const [telegramMsg, setTelegramMsg] = useState({ type: '', text: '' });
@@ -390,30 +392,25 @@ const Settings = () => {
     }
   };
 
-  const handleDisconnectTelegram = async () => {
+  const handleDisconnectTelegram = () => {
     if (!isOwner) return;
-    setIsDisconnecting(true);
     setTelegramMsg({ type: '', text: '' });
-    try {
-      const res = await window.electronAPI.backup.disconnectTelegram();
-      if (res?.success) {
-        setTelegramConfig(prev => ({
-          ...prev,
-          verified: false,
-          enabled: false
-        }));
-        setOtpSent(false);
-        setOtpCode('');
-        setTelegramMsg({ type: 'success', text: 'Telegram account disconnected.' });
-        setTimeout(() => setTelegramMsg({ type: '', text: '' }), 4000);
-      } else {
-        setTelegramMsg({ type: 'error', text: res?.error || 'Failed to disconnect.' });
-      }
-    } catch (err) {
-      setTelegramMsg({ type: 'error', text: err.message || 'Failed to disconnect.' });
-    } finally {
-      setIsDisconnecting(false);
-    }
+    setIsDisconnectModalOpen(true);
+  };
+
+  const handleTelegramDisconnected = () => {
+    setIsDisconnectModalOpen(false);
+    setTelegramConfig(prev => ({
+      ...prev,
+      chatId: '',
+      verified: false,
+      enabled: false,
+      pendingSync: false,
+    }));
+    setOtpSent(false);
+    setOtpCode('');
+    setTelegramMsg({ type: 'success', text: 'Telegram account disconnected safely.' });
+    setTimeout(() => setTelegramMsg({ type: '', text: '' }), 5000);
   };
 
   const handleToggleAutoSync = async () => {
@@ -1032,20 +1029,11 @@ const Settings = () => {
                     <button
                       type="button"
                       onClick={handleDisconnectTelegram}
-                      disabled={!isOwner || isDisconnecting}
-                      className="py-2.5 px-4 bg-red-500/10 hover:bg-red-500/20 border border-red-500/30 hover:border-red-500/50 text-red-400 font-bold text-xs rounded-xl active:scale-[0.99] transition-all flex items-center justify-center gap-2"
+                      disabled={!isOwner}
+                      className="py-2.5 px-4 bg-red-500/10 hover:bg-red-500/20 border border-red-500/30 hover:border-red-500/50 text-red-400 font-bold text-xs rounded-xl active:scale-[0.99] transition-all flex items-center justify-center gap-2 cursor-pointer"
                     >
-                      {isDisconnecting ? (
-                        <>
-                          <Loader2 className="w-4 h-4 animate-spin text-red-400" />
-                          <span>Disconnecting...</span>
-                        </>
-                      ) : (
-                        <>
-                          <Unlink className="w-4 h-4" />
-                          <span>Disconnect / Change Account</span>
-                        </>
-                      )}
+                      <Unlink className="w-4 h-4" />
+                      <span>Disconnect / Change Account</span>
                     </button>
                   </div>
                 </div>
@@ -1339,6 +1327,11 @@ const Settings = () => {
       {/* ════ Tab Content: Staff & Accounts ════ */}
       {activeTab === 'staff' && isOwner && (
         <div className="space-y-6">
+          <OwnerPasswordCard
+            userRole={user?.role}
+            onGoToBackupTab={() => setActiveTab('backup')}
+          />
+
           {staffMsg.text && (
             <div className={`p-4 rounded border text-sm flex items-center ${
               staffMsg.type === 'error'
@@ -1937,6 +1930,13 @@ const Settings = () => {
           </div>
         </div>
       )}
+      <TelegramDisconnectModal
+        isOpen={isDisconnectModalOpen}
+        chatId={telegramConfig.chatId}
+        userRole={user?.role}
+        onClose={() => setIsDisconnectModalOpen(false)}
+        onDisconnected={handleTelegramDisconnected}
+      />
     </div>
   );
 };

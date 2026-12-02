@@ -14,6 +14,12 @@ const Database = require('better-sqlite3');
 const AdmZip = require('adm-zip');
 const db = require('../db');
 const { sanitizeClientCodes } = require('../schema');
+const securityOtp = require('../utils/securityOtp');
+const {
+  getLinkedTelegramState,
+  sendTelegramSecurityMessage,
+  formatSecurityTimestamp,
+} = require('../utils/telegramSecurity');
 
 function formatCsvField(str) {
   if (str === null || str === undefined) return '""';
@@ -759,9 +765,13 @@ ipcMain.handle('backup:getTelegramConfig', async () => {
 ipcMain.handle('backup:saveTelegramConfig', async (_event, config = {}) => {
   try {
     const { chatId, enabled } = config;
+    const tg = getLinkedTelegramState(db);
     const upsert = db.prepare(`INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value`);
     const saveAll = db.transaction(() => {
-      if (chatId !== undefined) upsert.run('telegram_chat_id', String(chatId).trim());
+      // Never allow overwriting an already-linked chat ID without OTP disconnect first
+      if (chatId !== undefined && !tg.linked) {
+        upsert.run('telegram_chat_id', String(chatId).trim());
+      }
       if (enabled !== undefined) upsert.run('telegram_backup_enabled', enabled ? '1' : '0');
     });
     saveAll();
@@ -774,6 +784,15 @@ ipcMain.handle('backup:saveTelegramConfig', async (_event, config = {}) => {
 
 ipcMain.handle('backup:sendVerificationCode', async (_event, chatId) => {
   try {
+    const tg = getLinkedTelegramState(db);
+    if (tg.linked) {
+      return {
+        success: false,
+        requiresOtp: true,
+        error: 'A Telegram account is already linked. Please disconnect it with owner OTP verification first.',
+      };
+    }
+
     const cleanChatId = chatId ? String(chatId).trim() : '';
     if (!cleanChatId) {
       return { success: false, error: 'Please enter your Account Link Code (Chat ID) first.' };
@@ -833,6 +852,15 @@ ipcMain.handle('backup:sendVerificationCode', async (_event, chatId) => {
 
 ipcMain.handle('backup:confirmVerificationCode', async (_event, inputCode) => {
   try {
+    const tg = getLinkedTelegramState(db);
+    if (tg.linked) {
+      return {
+        success: false,
+        requiresOtp: true,
+        error: 'A Telegram account is already linked. Please disconnect it with owner OTP verification first.',
+      };
+    }
+
     const cleanCode = inputCode ? String(inputCode).trim() : '';
     if (!cleanCode) {
       return { success: false, error: 'Please enter the 6-digit verification code.' };
@@ -868,10 +896,110 @@ ipcMain.handle('backup:confirmVerificationCode', async (_event, inputCode) => {
   }
 });
 
-ipcMain.handle('backup:disconnectTelegram', async () => {
+ipcMain.handle('backup:requestTelegramDisconnectOtp', async (_event, args = {}) => {
   try {
+    const { requestingRole } = (args && typeof args === 'object') ? args : {};
+    if (requestingRole && String(requestingRole).toLowerCase() !== 'owner') {
+      return { success: false, error: 'Unauthorized: Only the gym owner can disconnect Telegram.' };
+    }
+
+    const tg = getLinkedTelegramState(db);
+    if (!tg.linked) {
+      return { success: false, error: 'No verified Telegram account is currently linked.' };
+    }
+
+    const cd = securityOtp.checkCooldown(securityOtp.PURPOSES.DISCONNECT_TELEGRAM);
+    if (!cd.allowed) {
+      return { success: false, cooldownRemaining: cd.cooldownRemaining, error: cd.error };
+    }
+
+    const { code, cooldownSeconds } = securityOtp.issueCode(securityOtp.PURPOSES.DISCONNECT_TELEGRAM);
+    const msg = [
+      '⚠️ Alpha Gym Security',
+      `Code to DISCONNECT Telegram from Alpha Gym: ${code}`,
+      'Valid for 5 minutes.',
+      'Do NOT share this code.',
+    ].join('\n');
+
+    const sendRes = await sendTelegramSecurityMessage(tg.chatId, msg);
+    if (!sendRes.ok) {
+      securityOtp.revoke(securityOtp.PURPOSES.DISCONNECT_TELEGRAM);
+      return { success: false, offline: !!sendRes.offline, error: sendRes.error };
+    }
+
+    return { success: true, cooldownSeconds };
+  } catch (err) {
+    console.error('[backup:requestTelegramDisconnectOtp] Error:', err);
+    return { success: false, error: err.message };
+  }
+});
+
+ipcMain.handle('backup:confirmTelegramDisconnect', async (_event, args = {}) => {
+  try {
+    const { otp, requestingRole } = (args && typeof args === 'object') ? args : {};
+    if (requestingRole && String(requestingRole).toLowerCase() !== 'owner') {
+      return { success: false, error: 'Unauthorized: Only the gym owner can disconnect Telegram.' };
+    }
+
+    const tg = getLinkedTelegramState(db);
+    if (!tg.linked) {
+      return { success: false, error: 'No verified Telegram account is currently linked.' };
+    }
+
+    const ver = securityOtp.verify(securityOtp.PURPOSES.DISCONNECT_TELEGRAM, otp);
+    if (!ver.valid) {
+      if (ver.lockedOut) {
+        sendTelegramSecurityMessage(
+          tg.chatId,
+          `🚨 Alpha Gym Security Alert\n5 wrong OTP attempts detected while trying to DISCONNECT Telegram (${formatSecurityTimestamp()}). The code has been invalidated.`
+        ).catch(() => {});
+      }
+      return { success: false, lockedOut: !!ver.lockedOut, error: ver.error };
+    }
+
+    const oldChatId = tg.chatId;
+
     const upsert = db.prepare(`INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value`);
     const disconnectTx = db.transaction(() => {
+      upsert.run('telegram_chat_id', '');
+      upsert.run('telegram_verified', '0');
+      upsert.run('telegram_backup_enabled', '0');
+      upsert.run('telegram_pending_sync', '0');
+    });
+    disconnectTx();
+
+    pendingVerification = {
+      chatId: null,
+      code: null,
+      expiresAt: 0
+    };
+
+    sendTelegramSecurityMessage(
+      oldChatId,
+      `ℹ️ Telegram has been disconnected from Alpha Gym (${formatSecurityTimestamp()}).`
+    ).catch(() => {});
+
+    return { success: true };
+  } catch (err) {
+    console.error('[backup:confirmTelegramDisconnect] Error:', err);
+    return { success: false, error: err.message };
+  }
+});
+
+ipcMain.handle('backup:disconnectTelegram', async () => {
+  try {
+    const tg = getLinkedTelegramState(db);
+    if (tg.linked) {
+      return {
+        success: false,
+        requiresOtp: true,
+        error: 'Owner OTP verification sent to the linked Telegram account is required to disconnect.',
+      };
+    }
+
+    const upsert = db.prepare(`INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value`);
+    const disconnectTx = db.transaction(() => {
+      upsert.run('telegram_chat_id', '');
       upsert.run('telegram_verified', '0');
       upsert.run('telegram_backup_enabled', '0');
     });

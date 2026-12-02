@@ -1,6 +1,14 @@
 const { ipcMain } = require('electron');
 const bcrypt = require('bcryptjs');
 const db = require('../db');
+const securityOtp = require('../utils/securityOtp');
+const {
+  getLinkedTelegramState,
+  sendTelegramSecurityMessage,
+  formatSecurityTimestamp,
+} = require('../utils/telegramSecurity');
+
+const { PURPOSES } = securityOtp;
 
 const SALT_ROUNDS = 12;
 
@@ -208,5 +216,240 @@ ipcMain.handle('auth:deleteUser', async (event, { id, requestingRole }) => {
     return { success: true };
   } catch (err) {
     return { error: err.message };
+  }
+});
+
+// ══════════════════════════════════════════════════════════════════════════════
+// TELEGRAM OTP-PROTECTED OWNER PASSWORD MANAGEMENT
+// ══════════════════════════════════════════════════════════════════════════════
+
+function getPrimaryOwner() {
+  return db.prepare("SELECT * FROM users WHERE role = 'owner' ORDER BY id ASC LIMIT 1").get();
+}
+
+ipcMain.handle('auth:requestChangePasswordOtp', async (event, payload = {}) => {
+  try {
+    const { currentPassword, newPassword, confirmPassword, requestingRole } = payload || {};
+    if (String(requestingRole || '').toLowerCase() !== 'owner') {
+      return { success: false, error: 'Unauthorized: Only the gym owner can change the owner password.' };
+    }
+
+    const tg = getLinkedTelegramState(db);
+    if (!tg.linked) {
+      return {
+        success: false,
+        code: 'TELEGRAM_NOT_LINKED',
+        error: 'Please link Telegram Backup first in Settings to enable 2FA password protection.',
+      };
+    }
+
+    const owner = getPrimaryOwner();
+    if (!owner) {
+      return { success: false, error: 'Owner account not found.' };
+    }
+
+    if (!currentPassword) {
+      return { success: false, error: 'Current password is required.' };
+    }
+    if (!newPassword || String(newPassword).length < 6) {
+      return { success: false, error: 'New password must be at least 6 characters.' };
+    }
+    if (confirmPassword !== undefined && newPassword !== confirmPassword) {
+      return { success: false, error: 'New password and confirmation do not match.' };
+    }
+    if (newPassword === currentPassword) {
+      return { success: false, error: 'New password must be different from your current password.' };
+    }
+
+    const isValidCurrent = bcrypt.compareSync(String(currentPassword), owner.password);
+    if (!isValidCurrent) {
+      const failInfo = securityOtp.recordFailedPasswordAttempt('CHANGE_PASSWORD_AUTH');
+      if (failInfo.shouldAlert) {
+        sendTelegramSecurityMessage(
+          tg.chatId,
+          `⚠️ Alpha Gym Security Alert\n${failInfo.count} consecutive failed current-password attempts were detected while trying to change the Owner password (${formatSecurityTimestamp()}).`
+        ).catch(() => {});
+      }
+      return { success: false, error: 'Current password is incorrect.' };
+    }
+
+    securityOtp.resetFailedPasswordAttempt('CHANGE_PASSWORD_AUTH');
+
+    const cd = securityOtp.checkCooldown(PURPOSES.CHANGE_PASSWORD);
+    if (!cd.allowed) {
+      return { success: false, cooldownRemaining: cd.cooldownRemaining, error: cd.error };
+    }
+
+    const { code, cooldownSeconds } = securityOtp.issueCode(PURPOSES.CHANGE_PASSWORD);
+    const msg = [
+      '🔐 Alpha Gym Security',
+      `Code to CHANGE Owner Password: ${code}`,
+      'Valid for 5 minutes.',
+      'If you did not request this, someone may know your password.',
+    ].join('\n');
+
+    const sendRes = await sendTelegramSecurityMessage(tg.chatId, msg);
+    if (!sendRes.ok) {
+      securityOtp.revoke(PURPOSES.CHANGE_PASSWORD);
+      return { success: false, offline: !!sendRes.offline, error: sendRes.error };
+    }
+
+    return { success: true, cooldownSeconds };
+  } catch (err) {
+    return { success: false, error: err.message };
+  }
+});
+
+ipcMain.handle('auth:confirmChangePassword', async (event, payload = {}) => {
+  try {
+    const { otp, currentPassword, newPassword, confirmPassword, requestingRole } = payload || {};
+    if (String(requestingRole || '').toLowerCase() !== 'owner') {
+      return { success: false, error: 'Unauthorized: Only the gym owner can change the owner password.' };
+    }
+
+    const tg = getLinkedTelegramState(db);
+    if (!tg.linked) {
+      return {
+        success: false,
+        code: 'TELEGRAM_NOT_LINKED',
+        error: 'Please link Telegram Backup first in Settings to enable 2FA password protection.',
+      };
+    }
+
+    const owner = getPrimaryOwner();
+    if (!owner) {
+      return { success: false, error: 'Owner account not found.' };
+    }
+
+    if (!currentPassword) {
+      return { success: false, error: 'Current password is required.' };
+    }
+    if (!newPassword || String(newPassword).length < 6) {
+      return { success: false, error: 'New password must be at least 6 characters.' };
+    }
+    if (confirmPassword !== undefined && newPassword !== confirmPassword) {
+      return { success: false, error: 'New password and confirmation do not match.' };
+    }
+    if (newPassword === currentPassword) {
+      return { success: false, error: 'New password must be different from your current password.' };
+    }
+
+    const isValidCurrent = bcrypt.compareSync(String(currentPassword), owner.password);
+    if (!isValidCurrent) {
+      return { success: false, error: 'Current password is incorrect.' };
+    }
+
+    const ver = securityOtp.verify(PURPOSES.CHANGE_PASSWORD, otp);
+    if (!ver.valid) {
+      if (ver.lockedOut) {
+        sendTelegramSecurityMessage(
+          tg.chatId,
+          `🚨 Alpha Gym Security Alert\n5 wrong OTP attempts detected while trying to CHANGE the Owner password (${formatSecurityTimestamp()}). The code has been invalidated.`
+        ).catch(() => {});
+      }
+      return { success: false, lockedOut: !!ver.lockedOut, error: ver.error };
+    }
+
+    const passwordHash = bcrypt.hashSync(String(newPassword), SALT_ROUNDS);
+    db.prepare('UPDATE users SET password = ? WHERE id = ?').run(passwordHash, owner.id);
+
+    sendTelegramSecurityMessage(
+      tg.chatId,
+      `✅ Alpha Gym Security: Owner password was successfully changed (${formatSecurityTimestamp()}).`
+    ).catch(() => {});
+
+    return { success: true };
+  } catch (err) {
+    return { success: false, error: err.message };
+  }
+});
+
+ipcMain.handle('auth:requestPasswordResetOtp', async () => {
+  try {
+    const tg = getLinkedTelegramState(db);
+    if (!tg.linked) {
+      return {
+        success: false,
+        code: 'TELEGRAM_NOT_LINKED',
+        error: 'Telegram recovery is not set up. Please link Telegram Backup in Settings while logged in as Owner.',
+      };
+    }
+
+    const owner = getPrimaryOwner();
+    if (!owner) {
+      return { success: false, error: 'Owner account not found.' };
+    }
+
+    const cd = securityOtp.checkCooldown(PURPOSES.RESET_PASSWORD);
+    if (!cd.allowed) {
+      return { success: false, cooldownRemaining: cd.cooldownRemaining, error: cd.error };
+    }
+
+    const { code, cooldownSeconds } = securityOtp.issueCode(PURPOSES.RESET_PASSWORD);
+    const msg = [
+      '🔑 Alpha Gym Recovery',
+      `Code to RESET Owner Password: ${code}`,
+      'Valid for 5 minutes.',
+      'If you did not request this, ignore this message.',
+    ].join('\n');
+
+    const sendRes = await sendTelegramSecurityMessage(tg.chatId, msg);
+    if (!sendRes.ok) {
+      securityOtp.revoke(PURPOSES.RESET_PASSWORD);
+      return { success: false, offline: !!sendRes.offline, error: sendRes.error };
+    }
+
+    return { success: true, cooldownSeconds };
+  } catch (err) {
+    return { success: false, error: err.message };
+  }
+});
+
+ipcMain.handle('auth:confirmPasswordReset', async (event, payload = {}) => {
+  try {
+    const { otp, newPassword, confirmPassword } = payload || {};
+    const tg = getLinkedTelegramState(db);
+    if (!tg.linked) {
+      return {
+        success: false,
+        code: 'TELEGRAM_NOT_LINKED',
+        error: 'Telegram recovery is not set up.',
+      };
+    }
+
+    const owner = getPrimaryOwner();
+    if (!owner) {
+      return { success: false, error: 'Owner account not found.' };
+    }
+
+    if (!newPassword || String(newPassword).length < 6) {
+      return { success: false, error: 'New password must be at least 6 characters.' };
+    }
+    if (newPassword !== confirmPassword) {
+      return { success: false, error: 'New password and confirmation do not match.' };
+    }
+
+    const ver = securityOtp.verify(PURPOSES.RESET_PASSWORD, otp);
+    if (!ver.valid) {
+      if (ver.lockedOut) {
+        sendTelegramSecurityMessage(
+          tg.chatId,
+          `🚨 Alpha Gym Security Alert\n5 wrong recovery OTP attempts detected while trying to RESET the Owner password (${formatSecurityTimestamp()}). The code has been invalidated.`
+        ).catch(() => {});
+      }
+      return { success: false, lockedOut: !!ver.lockedOut, error: ver.error };
+    }
+
+    const passwordHash = bcrypt.hashSync(String(newPassword), SALT_ROUNDS);
+    db.prepare('UPDATE users SET password = ? WHERE id = ?').run(passwordHash, owner.id);
+
+    sendTelegramSecurityMessage(
+      tg.chatId,
+      `✅ Alpha Gym Security: Owner password was reset via Telegram recovery (${formatSecurityTimestamp()}).`
+    ).catch(() => {});
+
+    return { success: true, username: owner.username };
+  } catch (err) {
+    return { success: false, error: err.message };
   }
 });

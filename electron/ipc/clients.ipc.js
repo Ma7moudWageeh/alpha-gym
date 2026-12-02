@@ -465,7 +465,7 @@ ipcMain.handle('clients:getById', async (event, { id }) => {
       ORDER BY s.id DESC
     `).all(id);
 
-    const bodyProgress = db.prepare('SELECT * FROM body_progress WHERE client_id = ? ORDER BY logged_at DESC').all(id);
+    const bodyProgress = db.prepare('SELECT * FROM body_progress WHERE client_id = ? ORDER BY DATE(logged_at) DESC, id DESC').all(id);
 
     const payments = db.prepare(`
       SELECT

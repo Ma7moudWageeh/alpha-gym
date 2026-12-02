@@ -19,6 +19,7 @@ ipcMain.handle('alerts:getExpiringSoon', async () => {
         c.name as client_name,
         c.phone as client_phone,
         c.client_code,
+        c.weight_kg,
         p.title as package_title,
         CAST(julianday(DATE(s.end_date)) - julianday(DATE(?)) AS INT) as days_remaining,
         CAST(julianday(DATE(s.end_date)) - julianday(DATE(?)) AS INT) as days_left
@@ -62,6 +63,7 @@ ipcMain.handle('alerts:getExpired', async (event, { days = 30 } = {}) => {
         c.name as client_name,
         c.phone as client_phone,
         c.client_code,
+        c.weight_kg,
         p.title as package_title,
         CAST(julianday(DATE(?)) - julianday(DATE(s.end_date)) AS INT) as days_expired
       FROM subscriptions s
@@ -110,6 +112,7 @@ function getAllAlertsData() {
       c.phone as client_phone,
       c.phone as phone,
       c.client_code,
+      c.weight_kg,
       c.date_of_birth,
       p.title as package_title,
       CAST(julianday(DATE(s.end_date)) - julianday(DATE(?)) AS INT) as days_remaining,
@@ -146,6 +149,7 @@ function getAllAlertsData() {
       c.phone as client_phone,
       c.phone as phone,
       c.client_code,
+      c.weight_kg,
       c.date_of_birth,
       s.end_date,
       s.status,

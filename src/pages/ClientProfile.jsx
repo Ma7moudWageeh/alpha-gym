@@ -10,6 +10,8 @@ import {
 import { formatDateDDMMYYYY, isBirthdayToday, getAvatarGlowClass, getClientEffectiveStatus, getTodayStr, addDays } from '../utils/dateFormat';
 import DateInput from '../components/DateInput';
 import SettleDebtModal from '../components/modals/SettleDebtModal';
+import WeightModal from '../components/modals/WeightModal';
+import WeightTrendChart from '../components/WeightTrendChart';
 
 import { WhatsAppContextualButtons } from '../components/common/WhatsAppButton';
 
@@ -238,6 +240,7 @@ const SubscriptionModal = ({ client, packages, isRenew, onClose, onSaved }) => {
     price: defaultPkg ? defaultPkg.default_price.toString() : '',
     paid_amount: defaultPkg ? defaultPkg.default_price.toString() : '',
     note: '',
+    current_weight: '',
   });
   const [stackAfterCurrent, setStackAfterCurrent] = useState(true);
   const [error, setError] = useState('');
@@ -279,6 +282,17 @@ const SubscriptionModal = ({ client, packages, isRenew, onClose, onSaved }) => {
   const submit = async (withPrint = false) => {
     setError('');
     if (!form.package_id || !form.price) { setError('Package and price are required.'); return; }
+
+    const trimmedWeight = String(form.current_weight || '').trim();
+    let parsedWeight = null;
+    if (trimmedWeight !== '') {
+      parsedWeight = parseFloat(trimmedWeight);
+      if (!Number.isFinite(parsedWeight) || parsedWeight <= 0) {
+        setError('Please enter a valid positive weight in kg, or leave blank.');
+        return;
+      }
+    }
+
     setSaving(true);
 
     const chosenStartDate = hasActivePlan && stackAfterCurrent ? computedStartDate : form.start_date;
@@ -297,9 +311,28 @@ const SubscriptionModal = ({ client, packages, isRenew, onClose, onSaved }) => {
       ? window.electronAPI.subscriptions.renew
       : window.electronAPI.subscriptions.create;
     const res = await fn(payload);
-    setSaving(false);
 
-    if (res.error) { setError(res.error); return; }
+    if (res.error) {
+      setSaving(false);
+      setError(res.error);
+      return;
+    }
+
+    if (parsedWeight !== null) {
+      const weightRes = await window.electronAPI.bodyProgress.add({
+        client_id: client.id,
+        weight_kg: parsedWeight,
+        recorded_at: getTodayStr(),
+        notes: 'Recorded on renewal',
+      });
+      if (weightRes?.error) {
+        setSaving(false);
+        setError(weightRes.error);
+        return;
+      }
+    }
+
+    setSaving(false);
 
     if (withPrint) {
       window.electronAPI.print.receipt({
@@ -307,7 +340,7 @@ const SubscriptionModal = ({ client, packages, isRenew, onClose, onSaved }) => {
         client_name: client.name,
         client_phone: client.phone,
         client_age: calcAge(client.date_of_birth) ? String(calcAge(client.date_of_birth)) : '',
-        client_weight: client.weight_kg || '',
+        client_weight: parsedWeight !== null ? parsedWeight : (client.weight_kg || ''),
         client_area: client.area || '',
         client_code: client.client_code || '',
         package_name: pkg ? pkg.title : 'Subscription',
@@ -434,11 +467,27 @@ const SubscriptionModal = ({ client, packages, isRenew, onClose, onSaved }) => {
               <Calendar className="w-4 h-4" /> Ends on: <strong>{formatDateDDMMYYYY(computedEndDate)}</strong>
             </div>
           )}
-          <div className="space-y-1.5">
-            <label className="text-slate-300 text-[10px] font-bold uppercase tracking-widest">Note (optional)</label>
-            <input type="text" value={form.note} onChange={e => setForm(p => ({ ...p, note: e.target.value }))}
-              placeholder="Cash, Card, etc."
-              className="w-full px-4 py-2.5 bg-[#242626] border border-[#2a2c2c] rounded-xl text-white outline-none focus:border-[#CCFF00] transition-colors" />
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div className="space-y-1.5">
+              <label className="text-slate-300 text-[10px] font-bold uppercase tracking-widest">
+                Current Weight (kg)
+              </label>
+              <input
+                type="number"
+                step="0.1"
+                min="0.1"
+                value={form.current_weight}
+                onChange={(e) => setForm((p) => ({ ...p, current_weight: e.target.value }))}
+                placeholder={client?.weight_kg > 0 ? `Optional (Current: ${client.weight_kg} kg)` : 'Optional (e.g. 82.5)'}
+                className="w-full px-3 py-2.5 bg-[#242626] border border-[#2a2c2c] rounded-xl text-white outline-none focus:border-[#CCFF00] transition-colors text-sm"
+              />
+            </div>
+            <div className="space-y-1.5">
+              <label className="text-slate-300 text-[10px] font-bold uppercase tracking-widest">Note (optional)</label>
+              <input type="text" value={form.note} onChange={e => setForm(p => ({ ...p, note: e.target.value }))}
+                placeholder="Cash, Card, etc."
+                className="w-full px-3 py-2.5 bg-[#242626] border border-[#2a2c2c] rounded-xl text-white outline-none focus:border-[#CCFF00] transition-colors text-sm" />
+            </div>
           </div>
         </div>
         <div className="px-6 py-4 border-t border-[#2a2c2c] bg-[#161717]/40 flex justify-end gap-3">
@@ -1396,67 +1445,75 @@ const ClientProfile = () => {
             )}
 
             {/* ── Weight History Tab ── */}
-            {activeTab === 'weight' && (
-              <div className="space-y-4">
-                <div className="flex justify-end">
-                  <button
-                    onClick={() => setShowWeightModal(true)}
-                    className="flex items-center gap-2 px-4 py-2.5 bg-[#CCFF00] text-black font-black uppercase tracking-wider hover:bg-[#b8e600] text-black rounded-xl text-sm font-semibold shadow-lg shadow-[#CCFF00]/20 transition-colors"
-                  >
-                    <Plus className="w-4 h-4" /> Log Weight
-                  </button>
+            {activeTab === 'weight' && (() => {
+              const bodyProgressList = Array.isArray(client.bodyProgress) ? client.bodyProgress : [];
+              return (
+                <div className="space-y-4">
+                  <WeightTrendChart entries={bodyProgressList} />
+                  <div className="flex justify-end">
+                    <button
+                      onClick={() => setShowWeightModal(true)}
+                      className="flex items-center gap-2 px-4 py-2.5 bg-[#CCFF00] text-black font-black uppercase tracking-wider hover:bg-[#b8e600] text-black rounded-xl text-sm font-semibold shadow-lg shadow-[#CCFF00]/20 transition-colors"
+                    >
+                      <Plus className="w-4 h-4" /> Log Weight
+                    </button>
+                  </div>
+                  <div className="card overflow-hidden">
+                    <table className="w-full text-left text-sm border-collapse">
+                      <thead>
+                        <tr className="bg-[#202222]/60 text-slate-400 text-xs uppercase tracking-wider">
+                          <th className="px-5 py-3 font-medium">Date</th>
+                          <th className="px-5 py-3 font-medium">Weight</th>
+                          <th className="px-5 py-3 font-medium">Change</th>
+                          <th className="px-5 py-3 font-medium">Notes</th>
+                          <th className="px-5 py-3"></th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-slate-800">
+                        {bodyProgressList.length > 0 ? bodyProgressList.map((log, idx) => {
+                          const prev = bodyProgressList[idx + 1];
+                          const currW = Number(log?.weight_kg);
+                          const prevW = prev ? Number(prev?.weight_kg) : NaN;
+                          const diff = Number.isFinite(currW) && Number.isFinite(prevW)
+                            ? (currW - prevW).toFixed(1)
+                            : null;
+                          return (
+                            <tr key={log.id} className="hover:bg-[#202222]/20 transition-colors">
+                              <td className="px-5 py-3.5 text-slate-300 font-mono text-xs">{formatDateDDMMYYYY(log.logged_at)}</td>
+                              <td className="px-5 py-3.5 font-bold text-white">{log.weight_kg} kg</td>
+                              <td className="px-5 py-3.5">
+                                {diff !== null ? (
+                                  parseFloat(diff) > 0 ? (
+                                    <span className="text-red-400 flex items-center gap-1"><TrendingUp className="w-3.5 h-3.5" />+{diff}</span>
+                                  ) : parseFloat(diff) < 0 ? (
+                                    <span className="text-[#CCFF00] flex items-center gap-1"><TrendingDown className="w-3.5 h-3.5" />{diff}</span>
+                                  ) : (
+                                    <span className="text-slate-500 flex items-center gap-1"><Minus className="w-3.5 h-3.5" />0.0</span>
+                                  )
+                                ) : <span className="text-slate-600">—</span>}
+                              </td>
+                              <td className="px-5 py-3.5 text-slate-400 max-w-[160px] truncate">{log.notes || '—'}</td>
+                              <td className="px-5 py-3.5 text-right">
+                                <button
+                                  onClick={async () => {
+                                    if (!window.confirm('Delete this entry?')) return;
+                                    await window.electronAPI.bodyProgress.delete({ id: log.id });
+                                    await fetchClient();
+                                  }}
+                                  className="text-slate-600 hover:text-red-400 transition-colors"
+                                ><Trash2 className="w-4 h-4" /></button>
+                              </td>
+                            </tr>
+                          );
+                        }) : (
+                          <tr><td colSpan={5} className="px-5 py-10 text-center text-slate-500">No weight entries recorded yet.</td></tr>
+                        )}
+                      </tbody>
+                    </table>
+                  </div>
                 </div>
-                <div className="card overflow-hidden">
-                  <table className="w-full text-left text-sm border-collapse">
-                    <thead>
-                      <tr className="bg-[#202222]/60 text-slate-400 text-xs uppercase tracking-wider">
-                        <th className="px-5 py-3 font-medium">Date</th>
-                        <th className="px-5 py-3 font-medium">Weight</th>
-                        <th className="px-5 py-3 font-medium">Change</th>
-                        <th className="px-5 py-3 font-medium">Notes</th>
-                        <th className="px-5 py-3"></th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-slate-800">
-                      {client.bodyProgress?.length > 0 ? client.bodyProgress.map((log, idx) => {
-                        const prev = client.bodyProgress[idx + 1];
-                        const diff = prev ? (log.weight_kg - prev.weight_kg).toFixed(1) : null;
-                        return (
-                          <tr key={log.id} className="hover:bg-[#202222]/20 transition-colors">
-                            <td className="px-5 py-3.5 text-slate-300 font-mono text-xs">{formatDateDDMMYYYY(log.logged_at)}</td>
-                            <td className="px-5 py-3.5 font-bold text-white">{log.weight_kg} kg</td>
-                            <td className="px-5 py-3.5">
-                              {diff !== null ? (
-                                parseFloat(diff) > 0 ? (
-                                  <span className="text-red-400 flex items-center gap-1"><TrendingUp className="w-3.5 h-3.5" />+{diff}</span>
-                                ) : parseFloat(diff) < 0 ? (
-                                  <span className="text-[#CCFF00] flex items-center gap-1"><TrendingDown className="w-3.5 h-3.5" />{diff}</span>
-                                ) : (
-                                  <span className="text-slate-500 flex items-center gap-1"><Minus className="w-3.5 h-3.5" />0.0</span>
-                                )
-                              ) : <span className="text-slate-600">—</span>}
-                            </td>
-                            <td className="px-5 py-3.5 text-slate-400 max-w-[160px] truncate">{log.notes || '—'}</td>
-                            <td className="px-5 py-3.5 text-right">
-                              <button
-                                onClick={async () => {
-                                  if (!window.confirm('Delete this entry?')) return;
-                                  await window.electronAPI.bodyProgress.delete({ id: log.id });
-                                  fetchClient();
-                                }}
-                                className="text-slate-600 hover:text-red-400 transition-colors"
-                              ><Trash2 className="w-4 h-4" /></button>
-                            </td>
-                          </tr>
-                        );
-                      }) : (
-                        <tr><td colSpan={5} className="px-5 py-10 text-center text-slate-500">No weight entries recorded yet.</td></tr>
-                      )}
-                    </tbody>
-                  </table>
-                </div>
-              </div>
-            )}
+              );
+            })()}
           </div>
         </div>
       </div>
@@ -1481,10 +1538,10 @@ const ClientProfile = () => {
           packages={packages}
           isRenew={!!activeSub}
           onClose={() => setShowSubModal(false)}
-          onSaved={() => {
+          onSaved={async () => {
             setShowSubModal(false);
             window.dispatchEvent(new Event('dashboard-refresh'));
-            fetchClient();
+            await fetchClient();
           }}
         />
       )}
@@ -1506,7 +1563,12 @@ const ClientProfile = () => {
         <WeightModal
           client={client}
           onClose={() => setShowWeightModal(false)}
-          onSaved={() => { setShowWeightModal(false); fetchClient(); }}
+          onSaved={async () => {
+            await fetchClient();
+            window.dispatchEvent(new Event('dashboard-refresh'));
+            setShowWeightModal(false);
+            setToastMessage('Weight entry saved successfully.');
+          }}
         />
       )}
 
